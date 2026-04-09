@@ -31,15 +31,25 @@ export const checkUpdate = async () => {
 }
 
 // Generate Base64 from image URL
-export const getBase64FromUrl = async (url: string): Promise<string> => {
+// Returns { src: '...' } on success, or { src: '', permanentFailure: <bool> } on failure.
+// permanentFailure is true only for 404/410 (server said the resource definitively does not
+// exist). Network errors, 429, and 5xx are treated as transient so callers can decide to retry.
+export type base64Result = {
+    src: string;
+    permanentFailure: boolean;
+};
+
+export const getBase64FromUrl = async (url: string): Promise<base64Result> => {
     let data;
     try {
         data = await fetch(url);
     } catch (error) {
-        return '';
+        // Network error, offline, DNS, CORS — always transient
+        return { src: '', permanentFailure: false };
     }
     if (!data.ok) {
-        return '';
+        const permanentFailure = data.status === 404 || data.status === 410;
+        return { src: '', permanentFailure };
     }
     const blob = await data.blob();
     return new Promise((resolve) => {
@@ -47,7 +57,7 @@ export const getBase64FromUrl = async (url: string): Promise<string> => {
         reader.readAsDataURL(blob);
         reader.onloadend = () => {
             const base64data = reader.result as string;
-            resolve(base64data);
+            resolve({ src: base64data, permanentFailure: false });
         }
     });
 }

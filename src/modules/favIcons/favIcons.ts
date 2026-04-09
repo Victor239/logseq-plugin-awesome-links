@@ -8,8 +8,10 @@ import './favIcons.css';
 type favRecord = {
     format:  'img' | 'svg';
     src: string;
-    // true when src is the "failed fetch" globe placeholder; such entries must not be cached
-    isPlaceholder?: boolean;
+    // true when this record is the globe placeholder AND at least one upstream fetch
+    // (gstatic or DuckDuckGo) failed transiently (network, 429, 5xx). Such records must
+    // not be cached so that the next visit retries the fetch.
+    isTransientFailure?: boolean;
 };
 
 type persistedEntry = {
@@ -109,13 +111,15 @@ const setIconToExtItem = async (extLinkItem: HTMLAnchorElement) => {
             faviconPromise.catch(() => globals.favIconsCache.delete(hostname));
         }
         faviconData = await faviconPromise;
-        if (faviconData.isPlaceholder) {
-            // Placeholder globe means both gstatic and DuckDuckGo failed — do not cache,
-            // so the next visit retries the fetch (the site may publish a favicon later)
+        if (faviconData.isTransientFailure) {
+            // At least one upstream fetch was transient (network error, 429, 5xx). Evict from
+            // in-memory cache and skip persistence so the next visit retries the fetch — the
+            // real favicon may become reachable once gstatic/DDG recover or the user is online.
             globals.favIconsCache.delete(hostname);
         } else if (!persistedCache[hostname] || persistedCache[hostname].src !== faviconData.src) {
-            // Successful fetch (or a deterministic protocol icon) — persist for 12 months.
-            // Skip the write when persisted entry already matches to avoid pointless localStorage IO.
+            // Successful fetch, protocol override, or permanent-failure globe (both upstreams
+            // returned 404/410 so the globe is definitively correct). Persist for 12 months.
+            // Skip the write when the persisted entry already matches to avoid pointless IO.
             persistFavIcon(hostname, faviconData);
         }
     }
@@ -178,31 +182,31 @@ const getFaviconData = async (url: string): Promise<favRecord> => {
     if (hostname === 'youtu.be') {
         return favIcon = {
             format: 'img',
-            src: await getBase64FromUrl(`https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://youtube.com&size=32`)
+            src: (await getBase64FromUrl(`https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://youtube.com&size=32`)).src
         };
     }
     if (hostname === 'gmail.com' || hostname === 'mail.google.com') {
         return favIcon = {
             format: 'img',
-            src: await getBase64FromUrl(`https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico`)
+            src: (await getBase64FromUrl(`https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico`)).src
         }
     }
     if (url.includes('docs.google.com/document')) {
         return favIcon = {
             format: 'img',
-            src: await getBase64FromUrl(`https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico`)
+            src: (await getBase64FromUrl(`https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico`)).src
         }
     }
     if (url.includes('docs.google.com/spreadsheets')) {
         return favIcon = {
             format: 'img',
-            src: await getBase64FromUrl(`https://ssl.gstatic.com/docs/spreadsheets/favicon3.ico`)
+            src: (await getBase64FromUrl(`https://ssl.gstatic.com/docs/spreadsheets/favicon3.ico`)).src
         }
     }
     if (url.includes('docs.google.com/presentation')) {
         return favIcon = {
             format: 'img',
-            src: await getBase64FromUrl(`https://ssl.gstatic.com/docs/presentations/images/favicon5.ico`)
+            src: (await getBase64FromUrl(`https://ssl.gstatic.com/docs/presentations/images/favicon5.ico`)).src
         }
     }
     if (url.includes('.atlassian.net/jira/') || url.includes('.atlassian.net/browse/')) {
@@ -213,22 +217,35 @@ const getFaviconData = async (url: string): Promise<favRecord> => {
     }
     // http - common
     if (protocol === 'http:' || protocol === 'https:') {
+        const gstatic = await getBase64FromUrl(`https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${hostname}&size=32`);
         favIcon = {
             format: 'img',
-            src: await getBase64FromUrl(`https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${hostname}&size=32`)
+            src: gstatic.src,
         }
+        // A transient failure is an empty src that was NOT a permanent 404/410 — e.g. network
+        // error, 429 rate limit, or 5xx. Used downstream to decide whether the final globe
+        // placeholder is safe to cache (it isn't if anything upstream was transient).
+        const gstaticTransient = !gstatic.src && !gstatic.permanentFailure;
         if (!favIcon.src || favIcon.src === 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsSAAALEgHS3X78AAACiElEQVQ4EaVTzU8TURCf2tJuS7tQtlRb6UKBIkQwkRRSEzkQgyEc6lkOKgcOph78Y+CgjXjDs2i44FXY9AMTlQRUELZapVlouy3d7kKtb0Zr0MSLTvL2zb75eL838xtTvV6H/xELBptMJojeXLCXyobnyog4YhzXYvmCFi6qVSfaeRdXdrfaU1areV5KykmX06rcvzumjY/1ggkR3Jh+bNf1mr8v1D5bLuvR3qDgFbvbBJYIrE1mCIoCrKxsHuzK+Rzvsi29+6DEbTZz9unijEYI8ObBgXOzlcrx9OAlXyDYKUCzwwrDQx1wVDGg089Dt+gR3mxmhcUnaWeoxwMbm/vzDFzmDEKMMNhquRqduT1KwXiGt0vre6iSeAUHNDE0d26NBtAXY9BACQyjFusKuL2Ry+IPb/Y9ZglwuVscdHaknUChqLF/O4jn3V5dP4mhgRJgwSYm+gV0Oi3XrvYB30yvhGa7BS70eGFHPoTJyQHhMK+F0ZesRVVznvXw5Ixv7/C10moEo6OZXbWvlFAF9FVZDOqEABUMRIkMd8GnLwVWg9/RkJF9sA4oDfYQAuzzjqzwvnaRUFxn/X2ZlmGLXAE7AL52B4xHgqAUqrC1nSNuoJkQtLkdqReszz/9aRvq90NOKdOS1nch8TpL555WDp49f3uAMXhACRjD5j4ykuCtf5PP7Fm1b0DIsl/VHGezzP1KwOiZQobFF9YyjSRYQETRENSlVzI8iK9mWlzckpSSCQHVALmN9Az1euDho9Xo8vKGd2rqooA8yBcrwHgCqYR0kMkWci08t/R+W4ljDCanWTg9TJGwGNaNk3vYZ7VUdeKsYJGFNkfSzjXNrSX20s4/h6kB81/271ghG17l+rPTAAAAAElFTkSuQmCC') {
-            // is common ugly icon or missing favicon?
+            // gstatic returned no favicon or the "ugly icon" fallback — try DuckDuckGo
+            const ddg = await getBase64FromUrl(`https://icons.duckduckgo.com/ip3/${hostname}`);
             favIcon = {
                 format: 'img',
-                src: await getBase64FromUrl(`https://icons.duckduckgo.com/ip3/${hostname}`)
+                src: ddg.src,
             }
+            const ddgTransient = !ddg.src && !ddg.permanentFailure;
             if (!favIcon.src || favIcon.src === 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyhpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDIxIDc5LjE1NTc3MiwgMjAxNC8wMS8xMy0xOTo0NDowMCAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIDIwMTQgKE1hY2ludG9zaCkiIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6QkI4OUQxMDdDQTYwMTFFNEJGMThCRkI4NTA4NTkyNkYiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6QkI4OUQxMDhDQTYwMTFFNEJGMThCRkI4NTA4NTkyNkYiPiA8eG1wTU06RGVyaXZlZEZyb20gc3RSZWY6aW5zdGFuY2VJRD0ieG1wLmlpZDpCQjg5RDEwNUNBNjAxMUU0QkYxOEJGQjg1MDg1OTI2RiIgc3RSZWY6ZG9jdW1lbnRJRD0ieG1wLmRpZDpCQjg5RDEwNkNBNjAxMUU0QkYxOEJGQjg1MDg1OTI2RiIvPiA8L3JkZjpEZXNjcmlwdGlvbj4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gPD94cGFja2V0IGVuZD0iciI/PjGq5lQAAAI0SURBVHja1Jo9jsIwEIW9Fh17gBxgD0B63EPPBXIBDkAP/Ub0XIAeeuiTA3CAHID061mNkWXlPzN28qQRQojkffZkPEn8dT6fBYFiHSv8jDCqVGBkOnL8HKXFSNNbHUrHsuN/DNwKv5c6HjpuQ2EWA40nlokxAvANBszIpS9IHwAYub2OteARDMivjqeOFFOtVbLjwRWODpd5W2s8l6ICgFE/9shzQZRaRzz3KICDjp0Ipx16GARwwIsrtDZNELIhbaZg3obYdwVQgdOmKZ1UG0DUlnOBdXBXeVmROssJAyzdVJLOCktV51867ozrRFy1EieE5mGU3tYFSK3EtBzS6SapzZ+YZsJ0vh+ALYN5wQyxtQEUEcC75jcOCGUAYqLKs2kpwdQQ4DmWRLkfCmIl7ZI0Q4j/GYh8N2CEEBEXgC+ISApesUNwA7BD+ABglQ+AO44yy52fnLN5A1DM1Tx45wLwYf4DkM3UPCgDgHym5kG5mYFyhuZLMwOgB8EBf3R8ezL/8WwAbkQAaQUE1xO+mw2QEV0LLgSX+dy9qQddiA5uIDifrV6qVmIgehJCcJl/2qXfbSVSoorEpRI91vZCRUspDK2T2znImvJ0naD5a1W5r+tGU8H3bHPoIpn2badPE4FoXOFlh5y7Bk6bxmuyy3viFMsW1HVf7w5KNN7a4nS9I4MDJYTrRFudT7r2Z33e1Bc4C5RbDdz2gHWrgb1iZ2LYZo+qVPG+2cMFESLgdps/AQYA9D2Sc4DqpGYAAAAASUVORK5CYII=') {
+                // Both upstreams returned no favicon — show the globe placeholder.
+                // Mark as transient only when at least one upstream was transient; when both
+                // were permanent (404/410 or ugly-icon soft fail) the globe is the correct
+                // final answer and will be persisted for 12 months by setIconToExtItem.
                 favIcon = {
                     format: 'svg',
                     src: '<svg class="awLi-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z"/><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0m.6-3h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18m1-18a17 17 0 0 1 0 18"/></svg>',
-                    isPlaceholder: true,
                 };
+                if (gstaticTransient || ddgTransient) {
+                    favIcon.isTransientFailure = true;
+                }
             }
         }
     }
