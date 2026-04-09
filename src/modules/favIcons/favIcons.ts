@@ -39,14 +39,15 @@ const setIconToExtItem = async (extLinkItem: HTMLAnchorElement) => {
         // skip cache for strange URIs
         faviconData = await getFaviconData(url);
     } else {
-        if (globals.favIconsCache.has(hostname)) {
-            // try from cache
-            faviconData = globals.favIconsCache.get(hostname);
-        } else {
-            // no? get fresh + save to cache
-            faviconData = await getFaviconData(url);
-            globals.favIconsCache.set(hostname, faviconData);
+        // Promise-level memoization: concurrent callers share one in-flight fetch
+        let faviconPromise: Promise<favRecord> | undefined = globals.favIconsCache.get(hostname);
+        if (!faviconPromise) {
+            faviconPromise = getFaviconData(url);
+            globals.favIconsCache.set(hostname, faviconPromise);
+            // Defense in depth: drop rejected entries so failures don't poison the cache
+            faviconPromise.catch(() => globals.favIconsCache.delete(hostname));
         }
+        faviconData = await faviconPromise;
     }
     if (faviconData.format === 'img') {
         // use IMG
