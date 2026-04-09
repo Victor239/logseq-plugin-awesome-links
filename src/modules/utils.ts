@@ -38,6 +38,9 @@ export const getBase64FromUrl = async (url: string): Promise<string> => {
     } catch (error) {
         return '';
     }
+    if (!data.ok) {
+        return '';
+    }
     const blob = await data.blob();
     return new Promise((resolve) => {
         const reader = new FileReader();
