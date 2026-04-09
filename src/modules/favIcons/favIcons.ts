@@ -8,7 +8,68 @@ import './favIcons.css';
 type favRecord = {
     format:  'img' | 'svg';
     src: string;
+    // true when src is the "failed fetch" globe placeholder; such entries must not be cached
+    isPlaceholder?: boolean;
 };
+
+type persistedEntry = {
+    format: 'img' | 'svg';
+    src: string;
+    ts: number;
+};
+type persistedCacheShape = Record<string, persistedEntry>;
+
+const PERSIST_KEY = 'awLi-favicon-cache-v1';
+const TTL_MS = 365 * 24 * 60 * 60 * 1000; // 12 months
+
+// In-memory mirror of the persisted cache so we don't re-parse localStorage on every write
+let persistedCache: persistedCacheShape = {};
+
+const loadPersistedFavIconCache = (): Map<string, Promise<favRecord>> => {
+    const map = new Map<string, Promise<favRecord>>();
+    persistedCache = {};
+    try {
+        const raw = localStorage.getItem(PERSIST_KEY);
+        if (!raw) {
+            return map;
+        }
+        const parsed = JSON.parse(raw) as persistedCacheShape;
+        const now = Date.now();
+        let prunedAny = false;
+        for (const hostname of Object.keys(parsed)) {
+            const entry = parsed[hostname];
+            if (entry && now - entry.ts < TTL_MS) {
+                persistedCache[hostname] = entry;
+                map.set(hostname, Promise.resolve({
+                    format: entry.format,
+                    src: entry.src,
+                }));
+            } else {
+                prunedAny = true;
+            }
+        }
+        if (prunedAny) {
+            localStorage.setItem(PERSIST_KEY, JSON.stringify(persistedCache));
+        }
+    } catch (err) {
+        console.warn('[awesomeLinks] failed to load persisted favicon cache:', err);
+    }
+    return map;
+}
+
+const persistFavIcon = (hostname: string, fav: favRecord) => {
+    try {
+        persistedCache[hostname] = {
+            format: fav.format,
+            src: fav.src,
+            ts: Date.now(),
+        };
+        localStorage.setItem(PERSIST_KEY, JSON.stringify(persistedCache));
+    } catch (err) {
+        // Quota exceeded or storage unavailable — keep the in-memory cache working
+        console.warn('[awesomeLinks] failed to persist favicon cache:', err);
+    }
+}
 
 // External links favicons
 export const setFavicons = async (extLinkList?: HTMLElement[]) => {
@@ -48,6 +109,15 @@ const setIconToExtItem = async (extLinkItem: HTMLAnchorElement) => {
             faviconPromise.catch(() => globals.favIconsCache.delete(hostname));
         }
         faviconData = await faviconPromise;
+        if (faviconData.isPlaceholder) {
+            // Placeholder globe means both gstatic and DuckDuckGo failed — do not cache,
+            // so the next visit retries the fetch (the site may publish a favicon later)
+            globals.favIconsCache.delete(hostname);
+        } else if (!persistedCache[hostname] || persistedCache[hostname].src !== faviconData.src) {
+            // Successful fetch (or a deterministic protocol icon) — persist for 12 months.
+            // Skip the write when persisted entry already matches to avoid pointless localStorage IO.
+            persistFavIcon(hostname, faviconData);
+        }
     }
     if (faviconData.format === 'img') {
         // use IMG
@@ -156,7 +226,8 @@ const getFaviconData = async (url: string): Promise<favRecord> => {
             if (!favIcon.src || favIcon.src === 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyhpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNS1jMDIxIDc5LjE1NTc3MiwgMjAxNC8wMS8xMy0xOTo0NDowMCAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIDIwMTQgKE1hY2ludG9zaCkiIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6QkI4OUQxMDdDQTYwMTFFNEJGMThCRkI4NTA4NTkyNkYiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6QkI4OUQxMDhDQTYwMTFFNEJGMThCRkI4NTA4NTkyNkYiPiA8eG1wTU06RGVyaXZlZEZyb20gc3RSZWY6aW5zdGFuY2VJRD0ieG1wLmlpZDpCQjg5RDEwNUNBNjAxMUU0QkYxOEJGQjg1MDg1OTI2RiIgc3RSZWY6ZG9jdW1lbnRJRD0ieG1wLmRpZDpCQjg5RDEwNkNBNjAxMUU0QkYxOEJGQjg1MDg1OTI2RiIvPiA8L3JkZjpEZXNjcmlwdGlvbj4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gPD94cGFja2V0IGVuZD0iciI/PjGq5lQAAAI0SURBVHja1Jo9jsIwEIW9Fh17gBxgD0B63EPPBXIBDkAP/Ub0XIAeeuiTA3CAHID061mNkWXlPzN28qQRQojkffZkPEn8dT6fBYFiHSv8jDCqVGBkOnL8HKXFSNNbHUrHsuN/DNwKv5c6HjpuQ2EWA40nlokxAvANBszIpS9IHwAYub2OteARDMivjqeOFFOtVbLjwRWODpd5W2s8l6ICgFE/9shzQZRaRzz3KICDjp0Ipx16GARwwIsrtDZNELIhbaZg3obYdwVQgdOmKZ1UG0DUlnOBdXBXeVmROssJAyzdVJLOCktV51867ozrRFy1EieE5mGU3tYFSK3EtBzS6SapzZ+YZsJ0vh+ALYN5wQyxtQEUEcC75jcOCGUAYqLKs2kpwdQQ4DmWRLkfCmIl7ZI0Q4j/GYh8N2CEEBEXgC+ISApesUNwA7BD+ABglQ+AO44yy52fnLN5A1DM1Tx45wLwYf4DkM3UPCgDgHym5kG5mYFyhuZLMwOgB8EBf3R8ezL/8WwAbkQAaQUE1xO+mw2QEV0LLgSX+dy9qQddiA5uIDifrV6qVmIgehJCcJl/2qXfbSVSoorEpRI91vZCRUspDK2T2znImvJ0naD5a1W5r+tGU8H3bHPoIpn2badPE4FoXOFlh5y7Bk6bxmuyy3viFMsW1HVf7w5KNN7a4nS9I4MDJYTrRFudT7r2Z33e1Bc4C5RbDdz2gHWrgb1iZ2LYZo+qVPG+2cMFESLgdps/AQYA9D2Sc4DqpGYAAAAASUVORK5CYII=') {
                 favIcon = {
                     format: 'svg',
-                    src: '<svg class="awLi-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z"/><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0m.6-3h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18m1-18a17 17 0 0 1 0 18"/></svg>'
+                    src: '<svg class="awLi-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z"/><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0m.6-3h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18m1-18a17 17 0 0 1 0 18"/></svg>',
+                    isPlaceholder: true,
                 };
             }
         }
@@ -238,7 +309,7 @@ export const toggleInheritExtColor = () => {
 export const faviconsLoad = async () => {
     if (globals.pluginConfig.faviconsEnabled) {
         setTimeout(() => {
-            globals.favIconsCache = new Map();
+            globals.favIconsCache = loadPersistedFavIconCache();
             setFavicons();
         }, 500);
     }
