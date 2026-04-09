@@ -2,12 +2,25 @@ import fastdom from 'fastdom'
 
 import { body, doc, globals, propsObject, root } from '../globals';
 import { settingsTextToPropsObj, isNeedLowContrastFix, isEmoji, injectPluginCSS, ejectPluginCSS } from '../utils';
-import { getPropsByPageName } from './queries';
+import { getPropsByPageName, clearPagePropsCache } from './queries';
 
 import pageIconsStyles from  './pageIcons.css?inline';
 import tabsIframeStyles from  './tabsIframe.css?inline';
 
 let tabsPluginIframe: HTMLIFrameElement;
+
+let cacheInvalidationTimer: ReturnType<typeof setTimeout> | undefined;
+let unregisterDbListener: (() => void) | undefined;
+
+const scheduleCacheInvalidation = () => {
+    if (cacheInvalidationTimer) {
+        clearTimeout(cacheInvalidationTimer);
+    }
+    cacheInvalidationTimer = setTimeout(() => {
+        clearPagePropsCache();
+        cacheInvalidationTimer = undefined;
+    }, 100);
+}
 
 export const toggleIconsFeature = () => {
     pageIconsUnload();
@@ -41,6 +54,9 @@ export const pageIconsLoad = async () => {
     logseq.App.onRouteChanged(() => {
         setActiveTabIcon();
     });
+    if (typeof logseq.DB?.onChanged === 'function') {
+        unregisterDbListener = logseq.DB.onChanged(() => scheduleCacheInvalidation());
+    }
 }
 
 const pageIconsRender = () => {
@@ -56,6 +72,13 @@ export const pageIconsUnload = () => {
     removePageIcons();
     removeTabIcons();
     removeTabsCSS();
+    if (cacheInvalidationTimer) {
+        clearTimeout(cacheInvalidationTimer);
+        cacheInvalidationTimer = undefined;
+    }
+    unregisterDbListener?.();
+    unregisterDbListener = undefined;
+    clearPagePropsCache();
 }
 
 export const setPageIcons = async (context?: Document | HTMLElement) => {

@@ -1,6 +1,21 @@
 import '@logseq/libs';
 import { propsObject, globals } from '../globals';
 
+const pagePropsCache = new Map<string, Promise<propsObject>>();
+
+export const clearPagePropsCache = () => {
+    pagePropsCache.clear();
+}
+
+const safeDatascriptQuery = async (query: string): Promise<any[]> => {
+    try {
+        return await logseq.DB.datascriptQuery(query);
+    } catch (err) {
+        console.warn('[awesomeLinks] datascriptQuery failed:', err);
+        return [];
+    }
+}
+
 export const getLinkedPagesNumber = async (title: string): Promise<number> => {
     title = title.toLowerCase();
     let linkedPagesNumber = 0;
@@ -13,7 +28,7 @@ export const getLinkedPagesNumber = async (title: string): Promise<number> => {
             [?ref-page :block/name "${title}"]
     ]
     `;
-    const linkedPages = await logseq.DB.datascriptQuery(linkedQuery);
+    const linkedPages = await safeDatascriptQuery(linkedQuery);
     if (linkedPages.length) {
         linkedPagesNumber = linkedPages.length;
     }
@@ -30,7 +45,7 @@ export const isJournalType = async (title: string): Promise<boolean> => {
           [?id :block/journal? ?isjournal]
     ]
     `;
-    const isJournal = await logseq.DB.datascriptQuery(journalQuery);
+    const isJournal = await safeDatascriptQuery(journalQuery);
     if (isJournal[0] && isJournal[0][0]) {
         return true;
     }
@@ -53,7 +68,7 @@ export const getPageProps = async (title: string): Promise<propsObject> => {
     if (isJournal) {
         pageProps = globals.defaultJournalProps;
     } else {
-        const queryResultArr = await logseq.DB.datascriptQuery(iconQuery);
+        const queryResultArr = await safeDatascriptQuery(iconQuery);
         if (queryResultArr[0] && queryResultArr[0][0] && queryResultArr[0][0].icon) {
             pageProps.icon = queryResultArr[0][0].icon;
         }
@@ -80,7 +95,7 @@ export const getInheritedPropsTitle = async (title: string, prop: string): Promi
           [(get ?prop :${prop}) ?title]
     ]
     `;
-    const titleArr = await logseq.DB.datascriptQuery(inheritedTitleQuery);
+    const titleArr = await safeDatascriptQuery(inheritedTitleQuery);
     if (titleArr.length) {
         inheritedPageTitle = titleArr[0][0][0];
     }
@@ -99,50 +114,71 @@ export const getAliasedPageTitle = async (title: string): Promise<string> => {
             [?origid :block/name ?origtitle]
     ]
     `;
-    const aliasArr = await logseq.DB.datascriptQuery(inheritedAliasQuery);
+    const aliasArr = await safeDatascriptQuery(inheritedAliasQuery);
     if (aliasArr.length) {
         aliasedPageTitle = aliasArr[0][0];
     }
     return aliasedPageTitle;
 }
 
-export const getPropsByPageName = async (pageTitle: string): Promise<propsObject> => {
-    let resultedPageProps: propsObject = Object.create(null);
-    // get from own page
-    let pageProps = await getPageProps(pageTitle);
-    if (pageProps) {
-        resultedPageProps = { ...pageProps };
+export const getPropsByPageName = (pageTitle: string): Promise<propsObject> => {
+    const key = pageTitle.toLowerCase();
+    const cached = pagePropsCache.get(key);
+    if (cached) {
+        return cached;
     }
-    if (!resultedPageProps['icon'] || !resultedPageProps['color']) {
-        // get from aliased page
-        pageProps = await getAliasedPageProps(pageTitle);
+    const fresh = computePropsByPageName(pageTitle);
+    pagePropsCache.set(key, fresh);
+    // Defense in depth: if the promise somehow rejects, drop it so we don't cache a poisoned entry
+    fresh.catch(() => pagePropsCache.delete(key));
+    return fresh;
+}
+
+const computePropsByPageName = async (pageTitle: string): Promise<propsObject> => {
+    try {
+        let resultedPageProps: propsObject = Object.create(null);
+        // get from own page
+        let pageProps = await getPageProps(pageTitle);
         if (pageProps) {
-            resultedPageProps = { ...pageProps, ...resultedPageProps };
+            resultedPageProps = { ...pageProps };
         }
-        if ((!resultedPageProps['icon'] || !resultedPageProps['color']) && globals.pluginConfig.inheritFromProp) {
-            // inherited from page props, when props linked to page
-            pageProps = await getInheritedPropsProps(pageTitle);
+        if (!resultedPageProps['icon'] || !resultedPageProps['color']) {
+            // get from aliased page
+            pageProps = await getAliasedPageProps(pageTitle);
             if (pageProps) {
                 resultedPageProps = { ...pageProps, ...resultedPageProps };
             }
-            if ((!resultedPageProps['icon'] || !resultedPageProps['color'])) {
-                // inherited from aliased page props, when props linked to page
-                pageProps = await getAliasedPropsProps(pageTitle);
+            if ((!resultedPageProps['icon'] || !resultedPageProps['color']) && globals.pluginConfig.inheritFromProp) {
+                // inherited from page props, when props linked to page
+                pageProps = await getInheritedPropsProps(pageTitle);
                 if (pageProps) {
                     resultedPageProps = { ...pageProps, ...resultedPageProps };
                 }
+                if ((!resultedPageProps['icon'] || !resultedPageProps['color'])) {
+                    // inherited from aliased page props, when props linked to page
+                    pageProps = await getAliasedPropsProps(pageTitle);
+                    if (pageProps) {
+                        resultedPageProps = { ...pageProps, ...resultedPageProps };
+                    }
+                }
+            }
+            if (globals.pluginConfig.inheritFromHierarchy && pageTitle.includes('/') && (!resultedPageProps['icon'] || !resultedPageProps['color'])) {
+                // inherit from hierarchy root
+                pageProps = await getHierarchyPageProps(pageTitle);
+                resultedPageProps = { ...pageProps, ...resultedPageProps };
             }
         }
-        if (globals.pluginConfig.inheritFromHierarchy && pageTitle.includes('/') && (!resultedPageProps['icon'] || !resultedPageProps['color'])) {
-            // inherit from hierarchy root
-            pageProps = await getHierarchyPageProps(pageTitle);
-            resultedPageProps = { ...pageProps, ...resultedPageProps };
-        }
+        resultedPageProps = { ...globals.defaultPageProps, ...resultedPageProps };
+        //@ts-ignore
+        resultedPageProps.__proto__ = null;
+        return resultedPageProps;
+    } catch (err) {
+        console.warn('[awesomeLinks] computePropsByPageName failed for', pageTitle, err);
+        const fallback: propsObject = { ...globals.defaultPageProps };
+        //@ts-ignore
+        fallback.__proto__ = null;
+        return fallback;
     }
-    resultedPageProps = { ...globals.defaultPageProps, ...resultedPageProps };
-    //@ts-ignore
-    resultedPageProps.__proto__ = null;
-    return resultedPageProps;
 }
 
 export const getHierarchyPageProps = async (pageTitle: string): Promise<propsObject> => {
