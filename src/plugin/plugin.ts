@@ -1,4 +1,5 @@
 
+import { blockRefsLoad, blockRefsUnload } from '../modules/blockRefs/blockRefs';
 import { breadcrumbsLoad, breadcrumbsUnload } from '../modules/breadcrumbs/breadcrumbs';
 import { faviconsLoad, faviconsUnload } from '../modules/favIcons/favIcons';
 import { body, doc, globals } from '../modules/globals';
@@ -38,6 +39,7 @@ export const runStuff = async () => {
     body.classList.add(globals.isPluginEnabled);
     iconFontLoad();
     breadcrumbsLoad();
+    blockRefsLoad();
     setTimeout(() => {
         pageIconsLoad();
         faviconsLoad();
@@ -60,6 +62,7 @@ export const stopStuff = () => {
     faviconsUnload();
     iconFontUnload();
     breadcrumbsUnload();
+    blockRefsUnload();
     stopLinksObserver();
     stopTabsObserver();
 }
