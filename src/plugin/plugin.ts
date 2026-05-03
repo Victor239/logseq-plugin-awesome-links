@@ -1,4 +1,5 @@
 
+import { breadcrumbsLoad, breadcrumbsUnload } from '../modules/breadcrumbs/breadcrumbs';
 import { faviconsLoad, faviconsUnload } from '../modules/favIcons/favIcons';
 import { body, doc, globals } from '../modules/globals';
 import { initLinksObserver, runLinksObserver, initTabsObserver, runTabsObserver, stopLinksObserver, stopTabsObserver } from '../modules/linksObserver/linksObserver';
@@ -36,6 +37,7 @@ const registerPlugin = async () => {
 export const runStuff = async () => {
     body.classList.add(globals.isPluginEnabled);
     iconFontLoad();
+    breadcrumbsLoad();
     setTimeout(() => {
         pageIconsLoad();
         faviconsLoad();
@@ -57,6 +59,7 @@ export const stopStuff = () => {
     pageIconsUnload();
     faviconsUnload();
     iconFontUnload();
+    breadcrumbsUnload();
     stopLinksObserver();
     stopTabsObserver();
 }
