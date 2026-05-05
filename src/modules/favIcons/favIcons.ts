@@ -3,7 +3,7 @@ import { doc, globals } from '../globals';
 import { getPropsByPageName } from '../pageIcons/queries';
 import { getBase64FromUrl, isNeedLowContrastFix } from '../utils';
 
-import './favIcons.css';
+import favIconsStyles from './favIcons.css?inline';
 
 type favRecord = {
     format:  'img' | 'svg';
@@ -325,6 +325,7 @@ export const toggleInheritExtColor = () => {
 
 export const faviconsLoad = async () => {
     if (globals.pluginConfig.faviconsEnabled) {
+        logseq.provideStyle({ key: 'awLi-favicon-css', style: favIconsStyles });
         setTimeout(() => {
             globals.favIconsCache = loadPersistedFavIconCache();
             setFavicons();
@@ -333,6 +334,7 @@ export const faviconsLoad = async () => {
 }
 
 export const faviconsUnload = () => {
+    doc.head.querySelector(`style[data-injected-style="awLi-favicon-css-${globals.pluginID}"]`)?.remove();
     globals.favIconsCache.clear();
     removeFavicons();
 }
