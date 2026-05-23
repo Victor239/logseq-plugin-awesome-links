@@ -1,5 +1,7 @@
 import { setFavicons } from '../favIcons/favIcons';
-import { body, doc } from '../globals';
+import { body, doc, globals } from '../globals';
+
+import blockRefsStyles from './blockRefs.css?inline';
 
 const BLOCK_UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // Matches a block whose first line is a single Markdown hyperlink. We require the URL
@@ -56,7 +58,7 @@ const onClick = (e: MouseEvent) => {
     if (!target) {
         return;
     }
-    const extLink = target.closest('a.external-link');
+    const extLink = target.closest(`a.external-link, a.${BLOCK_REF_LINK_CLASS}`);
     if (!extLink) {
         return;
     }
@@ -89,10 +91,13 @@ const onClick = (e: MouseEvent) => {
 // Case 1: Logseq renders a block reference as a plain `[:span (map-inline ...)]`
 // (no .external-link, no favicon, no underline) when the referenced block's title
 // is a single Markdown hyperlink (`:node-ref-link-only?`). Restyle the inner
-// `.page-ref` anchor as an external link so it visually matches a regular hyperlink.
+// `.page-ref` anchor with our own marker class (BLOCK_REF_LINK_CLASS) so it
+// visually matches a regular hyperlink. We deliberately avoid Logseq's
+// `.external-link` class to prevent conflicts with other plugins that target it;
+// the visual styling is reimplemented in blockRefs.css.
 // Block navigation still works because clicks on the inner span (Logseq's outer
 // page-ref handler) navigate, and clicks on the anchor itself are handled by our
-// click listener above (which now matches because we added .external-link).
+// click listener above (which matches BLOCK_REF_LINK_CLASS).
 const styleHyperlinkOnlyBlockRef = async (pageReference: HTMLElement): Promise<void> => {
     const dataRef = pageReference.getAttribute('data-ref');
     if (!isBlockUuid(dataRef)) {
@@ -124,7 +129,7 @@ const styleHyperlinkOnlyBlockRef = async (pageReference: HTMLElement): Promise<v
         return;
     }
 
-    inner.classList.add('external-link', BLOCK_REF_LINK_CLASS);
+    inner.classList.add(BLOCK_REF_LINK_CLASS);
     inner.setAttribute('href', url);
     setFavicons([inner]);
 };
@@ -136,6 +141,8 @@ const scan = (root: ParentNode): void => {
 };
 
 export const blockRefsLoad = (): void => {
+    logseq.provideStyle({ key: 'awLi-block-refs-css', style: blockRefsStyles });
+
     body.addEventListener('click', onClick, true);
     body.addEventListener('auxclick', onClick, true);
 
@@ -183,8 +190,10 @@ export const blockRefsUnload = (): void => {
 
     blockUrlCache.clear();
 
+    doc.head.querySelector(`style[data-injected-style="awLi-block-refs-css-${globals.pluginID}"]`)?.remove();
+
     doc.querySelectorAll<HTMLElement>(`a.page-ref.${BLOCK_REF_LINK_CLASS}`).forEach((el) => {
-        el.classList.remove('external-link', BLOCK_REF_LINK_CLASS);
+        el.classList.remove(BLOCK_REF_LINK_CLASS);
         el.removeAttribute('href');
         el.querySelector('.awLi-favicon')?.remove();
     });
