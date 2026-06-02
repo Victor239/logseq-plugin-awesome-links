@@ -15,10 +15,10 @@ const blockRefSelector = '.page-reference[data-ref]';
 
 // Build a clipboard button that copies `textToCopy` and briefly shows a checkmark.
 // The click is fully suppressed so it never triggers the link/ref it sits next to.
-const createCopyButton = (className: string, textToCopy: string, failLabel: string): HTMLButtonElement => {
+const createCopyButton = (className: string, textToCopy: string, failLabel: string, title: string): HTMLButtonElement => {
     const button = doc.createElement('button');
     button.classList.add(className);
-    button.title = 'Copy to clipboard';
+    button.title = title;
     button.innerHTML = clipboardIcon;
 
     button.addEventListener('click', async (e) => {
@@ -71,7 +71,7 @@ const setCopyButtonToExtItem = (extLinkItem: HTMLAnchorElement) => {
         return;
     }
     const textToCopy = href.startsWith('mailto:') ? href.replace(/^mailto:/, '') : href;
-    const button = createCopyButton(COPY_BTN_CLASS, textToCopy, 'url');
+    const button = createCopyButton(COPY_BTN_CLASS, textToCopy, 'url', 'Copy URL to clipboard');
     extLinkItem.insertAdjacentElement('afterend', button);
 }
 
@@ -125,7 +125,7 @@ const setCopyButtonToRefItem = (refItem: HTMLElement) => {
     if (!dataRef || !BLOCK_UUID_REGEX.test(dataRef)) {
         return;
     }
-    const button = createCopyButton(COPY_REF_BTN_CLASS, `[[${dataRef}]]`, 'block reference');
+    const button = createCopyButton(COPY_REF_BTN_CLASS, `[[${dataRef}]]`, 'block reference', 'Copy ref to clipboard');
     refItem.insertAdjacentElement('afterend', button);
 }
 
