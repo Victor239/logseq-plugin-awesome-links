@@ -66,6 +66,12 @@ const setCopyButtonToExtItem = (extLinkItem: HTMLAnchorElement) => {
     if (extLinkItem.nextElementSibling?.classList.contains(COPY_BTN_CLASS)) {
         return;
     }
+    // Skip links that live inside a block reference (a `.page-reference` with a block
+    // UUID): those carry the "copy ref" button instead, so a URL button would double up.
+    const enclosingRef = extLinkItem.closest('.page-reference[data-ref]');
+    if (enclosingRef && BLOCK_UUID_REGEX.test(enclosingRef.getAttribute('data-ref') || '')) {
+        return;
+    }
     const href = extLinkItem.getAttribute('href');
     if (!href) {
         return;
