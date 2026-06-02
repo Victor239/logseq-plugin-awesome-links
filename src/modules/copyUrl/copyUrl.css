@@ -13,6 +13,9 @@
     color: inherit;
     opacity: 0.6;
 }
+.awLi-copy-ref-btn {
+    color: var(--ls-link-ref-text-color, #3b82f6);
+}
 .awLi-copy-btn:hover,
 .awLi-copy-ref-btn:hover {
     opacity: 1;
