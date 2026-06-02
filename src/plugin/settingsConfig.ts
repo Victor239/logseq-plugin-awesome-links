@@ -30,6 +30,13 @@ export const settingsConfig: SettingSchemaDesc[] = [
         default: true,
     },
     {
+        key: 'copyUrlEnabled',
+        title: '',
+        description: 'Enable feature: copy-to-clipboard button next to external links?',
+        type: 'boolean',
+        default: true,
+    },
+    {
         key: 'internalHeading',
         title: 'Internal links',
         description: '',

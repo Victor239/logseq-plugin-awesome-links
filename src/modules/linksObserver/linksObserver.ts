@@ -1,3 +1,4 @@
+import { setCopyButtons } from '../copyUrl/copyUrl';
 import { setFavicons } from '../favIcons/favIcons';
 import { globals, doc } from '../globals';
 import { setPageIcons, processLinkItem } from '../pageIcons/pageIcons';
@@ -27,6 +28,13 @@ const linksObserverCallback: MutationCallback = function (mutationsList) {
                 const extLinkList = [... addedNode.querySelectorAll(globals.extLinksSelector)] as HTMLElement[];
                 if (extLinkList.length) {
                     setFavicons(extLinkList);
+                }
+            }
+            // copy-url buttons
+            if (globals.pluginConfig.copyUrlEnabled) {
+                const extLinkList = [... addedNode.querySelectorAll(globals.extLinksSelector)] as HTMLElement[];
+                if (extLinkList.length) {
+                    setCopyButtons(extLinkList);
                 }
             }
         }
