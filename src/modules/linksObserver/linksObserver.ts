@@ -1,4 +1,4 @@
-import { setCopyButtons } from '../copyUrl/copyUrl';
+import { setCopyButtons, setCopyRefButtons } from '../copyUrl/copyUrl';
 import { setFavicons } from '../favIcons/favIcons';
 import { globals, doc } from '../globals';
 import { setPageIcons, processLinkItem } from '../pageIcons/pageIcons';
@@ -35,6 +35,13 @@ const linksObserverCallback: MutationCallback = function (mutationsList) {
                 const extLinkList = [... addedNode.querySelectorAll(globals.extLinksSelector)] as HTMLElement[];
                 if (extLinkList.length) {
                     setCopyButtons(extLinkList);
+                }
+            }
+            // copy-block-ref buttons
+            if (globals.pluginConfig.copyBlockRefEnabled) {
+                const refList = [... addedNode.querySelectorAll('.page-reference[data-ref]')] as HTMLElement[];
+                if (refList.length) {
+                    setCopyRefButtons(refList);
                 }
             }
         }

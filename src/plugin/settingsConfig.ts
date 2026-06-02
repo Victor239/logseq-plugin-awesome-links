@@ -37,6 +37,13 @@ export const settingsConfig: SettingSchemaDesc[] = [
         default: true,
     },
     {
+        key: 'copyBlockRefEnabled',
+        title: '',
+        description: 'Enable feature: copy-to-clipboard button next to block references?',
+        type: 'boolean',
+        default: true,
+    },
+    {
         key: 'internalHeading',
         title: 'Internal links',
         description: '',

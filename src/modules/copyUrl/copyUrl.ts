@@ -8,6 +8,46 @@ const clipboardIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewB
 const checkIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`;
 
 const COPY_BTN_CLASS = 'awLi-copy-btn';
+const COPY_REF_BTN_CLASS = 'awLi-copy-ref-btn';
+
+const BLOCK_UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const blockRefSelector = '.page-reference[data-ref]';
+
+// Build a clipboard button that copies `textToCopy` and briefly shows a checkmark.
+// The click is fully suppressed so it never triggers the link/ref it sits next to.
+const createCopyButton = (className: string, textToCopy: string, failLabel: string): HTMLButtonElement => {
+    const button = doc.createElement('button');
+    button.classList.add(className);
+    button.title = 'Copy to clipboard';
+    button.innerHTML = clipboardIcon;
+
+    button.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        try {
+            await parent.navigator.clipboard.writeText(textToCopy);
+            button.innerHTML = checkIcon;
+            button.classList.add(`${className}--done`);
+            setTimeout(() => {
+                button.innerHTML = clipboardIcon;
+                button.classList.remove(`${className}--done`);
+            }, 1000);
+        } catch (err) {
+            console.error(`[awesomeLinks] failed to copy ${failLabel}:`, err);
+        }
+    });
+
+    return button;
+}
+
+const removeButtonsByClass = (className: string) => {
+    const buttons = doc.querySelectorAll(`.${className}`);
+    for (let i = 0; i < buttons.length; i++) {
+        buttons[i].remove();
+    }
+}
+
+// Copy URL ------------------------------------------------------------------
 
 // Add copy buttons next to external links. The text written to the clipboard is the
 // raw URL, except for mailto: links where the bare email address (no `mailto:`
@@ -31,37 +71,8 @@ const setCopyButtonToExtItem = (extLinkItem: HTMLAnchorElement) => {
         return;
     }
     const textToCopy = href.startsWith('mailto:') ? href.replace(/^mailto:/, '') : href;
-
-    const button = doc.createElement('button');
-    button.classList.add(COPY_BTN_CLASS);
-    button.title = 'Copy to clipboard';
-    button.innerHTML = clipboardIcon;
-
-    button.addEventListener('click', async (e) => {
-        // Never open the link or navigate when the copy button is clicked.
-        e.preventDefault();
-        e.stopPropagation();
-        try {
-            await parent.navigator.clipboard.writeText(textToCopy);
-            button.innerHTML = checkIcon;
-            button.classList.add(`${COPY_BTN_CLASS}--done`);
-            setTimeout(() => {
-                button.innerHTML = clipboardIcon;
-                button.classList.remove(`${COPY_BTN_CLASS}--done`);
-            }, 1000);
-        } catch (err) {
-            console.error('[awesomeLinks] failed to copy url:', err);
-        }
-    });
-
+    const button = createCopyButton(COPY_BTN_CLASS, textToCopy, 'url');
     extLinkItem.insertAdjacentElement('afterend', button);
-}
-
-const removeCopyButtons = () => {
-    const buttons = doc.querySelectorAll(`.${COPY_BTN_CLASS}`);
-    for (let i = 0; i < buttons.length; i++) {
-        buttons[i].remove();
-    }
 }
 
 export const toggleCopyUrlFeature = () => {
@@ -82,6 +93,63 @@ export const copyUrlLoad = () => {
 }
 
 export const copyUrlUnload = () => {
-    doc.head.querySelector(`style[data-injected-style="awLi-copy-url-css-${globals.pluginID}"]`)?.remove();
-    removeCopyButtons();
+    // Shared stylesheet — only drop it when the block-ref-copy feature isn't using it too.
+    if (!globals.pluginConfig.copyBlockRefEnabled) {
+        doc.head.querySelector(`style[data-injected-style="awLi-copy-url-css-${globals.pluginID}"]`)?.remove();
+    }
+    removeButtonsByClass(COPY_BTN_CLASS);
+}
+
+// Copy block reference ------------------------------------------------------
+
+// Add copy buttons after the `]]` of block references. A block reference is a
+// `.page-reference` whose `data-ref` is a block UUID (page references use the page
+// title as `data-ref`, so they are skipped). The clipboard receives the ref in its
+// modern bracketed form: `[[<uuid>]]`.
+export const setCopyRefButtons = (refList?: HTMLElement[]) => {
+    if (!refList) {
+        refList = [...doc.querySelectorAll(blockRefSelector)] as HTMLElement[];
+    }
+    for (let i = 0; i < refList.length; i++) {
+        setCopyButtonToRefItem(refList[i]);
+    }
+}
+
+const setCopyButtonToRefItem = (refItem: HTMLElement) => {
+    // Avoid duplicates — a copy button already follows this reference.
+    if (refItem.nextElementSibling?.classList.contains(COPY_REF_BTN_CLASS)) {
+        return;
+    }
+    const dataRef = refItem.getAttribute('data-ref');
+    // Only block references (UUID data-ref); skip plain page references.
+    if (!dataRef || !BLOCK_UUID_REGEX.test(dataRef)) {
+        return;
+    }
+    const button = createCopyButton(COPY_REF_BTN_CLASS, `[[${dataRef}]]`, 'block reference');
+    refItem.insertAdjacentElement('afterend', button);
+}
+
+export const toggleCopyBlockRefFeature = () => {
+    if (globals.pluginConfig.copyBlockRefEnabled) {
+        copyBlockRefLoad();
+    } else {
+        copyBlockRefUnload();
+    }
+}
+
+export const copyBlockRefLoad = () => {
+    if (globals.pluginConfig.copyBlockRefEnabled) {
+        logseq.provideStyle({ key: 'awLi-copy-url-css', style: copyUrlStyles });
+        setTimeout(() => {
+            setCopyRefButtons();
+        }, 500);
+    }
+}
+
+export const copyBlockRefUnload = () => {
+    // Shared stylesheet — only drop it when the URL-copy feature isn't using it too.
+    if (!globals.pluginConfig.copyUrlEnabled) {
+        doc.head.querySelector(`style[data-injected-style="awLi-copy-url-css-${globals.pluginID}"]`)?.remove();
+    }
+    removeButtonsByClass(COPY_REF_BTN_CLASS);
 }

@@ -1,7 +1,7 @@
 
 import { blockRefsLoad, blockRefsUnload } from '../modules/blockRefs/blockRefs';
 import { breadcrumbsLoad, breadcrumbsUnload } from '../modules/breadcrumbs/breadcrumbs';
-import { copyUrlLoad, copyUrlUnload } from '../modules/copyUrl/copyUrl';
+import { copyBlockRefLoad, copyBlockRefUnload, copyUrlLoad, copyUrlUnload } from '../modules/copyUrl/copyUrl';
 import { faviconsLoad, faviconsUnload } from '../modules/favIcons/favIcons';
 import { body, doc, globals } from '../modules/globals';
 import { initLinksObserver, runLinksObserver, initTabsObserver, runTabsObserver, stopLinksObserver, stopTabsObserver } from '../modules/linksObserver/linksObserver';
@@ -45,9 +45,10 @@ export const runStuff = async () => {
         pageIconsLoad();
         faviconsLoad();
         copyUrlLoad();
+        copyBlockRefLoad();
     }, 3000);
     setTimeout(() => {
-        if (globals.pluginConfig.faviconsEnabled || globals.pluginConfig.pageIconsEnabled || globals.pluginConfig.copyUrlEnabled) {
+        if (globals.pluginConfig.faviconsEnabled || globals.pluginConfig.pageIconsEnabled || globals.pluginConfig.copyUrlEnabled || globals.pluginConfig.copyBlockRefEnabled) {
             initLinksObserver();
             runLinksObserver();
         }
@@ -63,6 +64,7 @@ export const stopStuff = () => {
     pageIconsUnload();
     faviconsUnload();
     copyUrlUnload();
+    copyBlockRefUnload();
     iconFontUnload();
     breadcrumbsUnload();
     blockRefsUnload();

@@ -1,5 +1,5 @@
 import { LSPluginBaseInfo } from '@logseq/libs/dist/LSPlugin.user';
-import { toggleCopyUrlFeature } from '../modules/copyUrl/copyUrl';
+import { toggleCopyBlockRefFeature, toggleCopyUrlFeature } from '../modules/copyUrl/copyUrl';
 import { toggleFaviconsFeature, toggleInheritExtColor } from '../modules/favIcons/favIcons';
 import { globals } from '../modules/globals';
 import { toggleIconFontFeature } from '../modules/iconFont/iconFont';
@@ -33,6 +33,9 @@ const onSettingsChangedCallback = (settings: LSPluginBaseInfo['settings'], oldSe
     }
     if (settingsDiff.includes('copyUrlEnabled')) {
         toggleCopyUrlFeature();
+    }
+    if (settingsDiff.includes('copyBlockRefEnabled')) {
+        toggleCopyBlockRefFeature();
     }
     if (settingsDiff.includes('pageIconsEnabled') || settingsDiff.includes('inheritFromHierarchy') || settingsDiff.includes('defaultJournalProps') || settingsDiff.includes('fixLowContrast')) {
         toggleIconsFeature();

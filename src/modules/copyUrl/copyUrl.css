@@ -1,6 +1,7 @@
-/* Copy-to-clipboard button shown next to external links.
-   Ported from https://github.com/RubenSmn/logseq-copy-url (MIT). */
-.awLi-copy-btn {
+/* Copy-to-clipboard buttons shown next to external links and block references.
+   Link-copy ported from https://github.com/RubenSmn/logseq-copy-url (MIT). */
+.awLi-copy-btn,
+.awLi-copy-ref-btn {
     vertical-align: middle;
     cursor: pointer;
     display: inline-flex;
@@ -12,14 +13,17 @@
     color: inherit;
     opacity: 0.6;
 }
-.awLi-copy-btn:hover {
+.awLi-copy-btn:hover,
+.awLi-copy-ref-btn:hover {
     opacity: 1;
 }
-.awLi-copy-btn svg {
+.awLi-copy-btn svg,
+.awLi-copy-ref-btn svg {
     width: 0.9em;
     height: 0.9em;
 }
-.awLi-copy-btn.awLi-copy-btn--done {
+.awLi-copy-btn.awLi-copy-btn--done,
+.awLi-copy-ref-btn.awLi-copy-ref-btn--done {
     opacity: 1;
     color: var(--ls-active-primary-color, #5b8def);
 }
