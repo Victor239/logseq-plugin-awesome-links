@@ -40,6 +40,27 @@ export type base64Result = {
 };
 
 export const getBase64FromUrl = async (url: string): Promise<base64Result> => {
+    // Plugin frames run on the lsp:// origin since Logseq's Electron bump, where direct
+    // fetch() to favicon CDNs is CORS-blocked. logseq.Net proxies the request through the
+    // host process (and falls back to browser fetch itself on hosts without the proxy).
+    const net = (logseq as any)?.Net;
+    if (net?.request) {
+        let response;
+        try {
+            response = await net.request({ url, responseType: 'base64' });
+        } catch (error) {
+            // Network error, offline, DNS — always transient
+            return { src: '', permanentFailure: false };
+        }
+        if (!response.ok) {
+            const permanentFailure = response.status === 404 || response.status === 410;
+            return { src: '', permanentFailure };
+        }
+        const contentType = response.headers?.['content-type']
+            ?? response.headers?.['Content-Type'];
+        const mime = (contentType ?? 'image/png').split(';')[0].trim();
+        return { src: `data:${mime};base64,${response.body}`, permanentFailure: false };
+    }
     let data;
     try {
         data = await fetch(url);
