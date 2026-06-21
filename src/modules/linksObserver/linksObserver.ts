@@ -1,3 +1,4 @@
+import { setConvertButtons } from '../confirmHyperlink/confirmHyperlink';
 import { setCopyButtons, setCopyRefButtons } from '../copyUrl/copyUrl';
 import { setFavicons } from '../favIcons/favIcons';
 import { globals, doc } from '../globals';
@@ -35,6 +36,13 @@ const linksObserverCallback: MutationCallback = function (mutationsList) {
                 const extLinkList = [... addedNode.querySelectorAll(globals.extLinksSelector)] as HTMLElement[];
                 if (extLinkList.length) {
                     setCopyButtons(extLinkList);
+                }
+            }
+            // confirm-hyperlink buttons
+            if (globals.pluginConfig.confirmHyperlinkEnabled) {
+                const extLinkList = [... addedNode.querySelectorAll(globals.extLinksSelector)] as HTMLElement[];
+                if (extLinkList.length) {
+                    setConvertButtons(extLinkList);
                 }
             }
             // copy-block-ref buttons

@@ -44,6 +44,27 @@ export const settingsConfig: SettingSchemaDesc[] = [
         default: true,
     },
     {
+        key: 'confirmHyperlinkEnabled',
+        title: '',
+        description: 'Enable feature: button to convert a bare URL into a Markdown hyperlink (fetches page title)?',
+        type: 'boolean',
+        default: true,
+    },
+    {
+        key: 'confirmHyperlinkInsertIfNotFound',
+        title: '',
+        description: 'When converting, still insert a hyperlink even if the page title could not be retrieved',
+        type: 'boolean',
+        default: true,
+    },
+    {
+        key: 'confirmHyperlinkIcon',
+        title: '',
+        description: 'Convert-to-hyperlink button label (emoji or text)',
+        type: 'string',
+        default: '🔗',
+    },
+    {
         key: 'internalHeading',
         title: 'Internal links',
         description: '',
