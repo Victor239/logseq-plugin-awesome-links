@@ -14,6 +14,7 @@
     opacity: 0.6;
 }
 .awLi-copy-ref-btn {
+    margin-left: 0;
     color: var(--ls-link-ref-text-color, #3b82f6);
 }
 .awLi-copy-btn:hover,
