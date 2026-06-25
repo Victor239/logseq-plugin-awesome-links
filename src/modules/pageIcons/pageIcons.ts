@@ -12,6 +12,20 @@ let tabsPluginIframe: HTMLIFrameElement;
 let cacheInvalidationTimer: ReturnType<typeof setTimeout> | undefined;
 let unregisterDbListener: (() => void) | undefined;
 
+// Page icons only depend on page properties / tags / alias / journal status.
+// onChanged fires on every DB change (e.g. each keystroke transacts block
+// content), and clearing the whole props cache there forces every visible page
+// link to re-query on the next render. Skip invalidation unless the change
+// actually touches an icon-relevant attribute, so plain content edits don't
+// trigger a re-query storm. Default to invalidating if txData is unavailable.
+const ICON_RELEVANT_ATTR = /propert|icon|color|alias|journal|tag|hidetitle/i;
+const changeAffectsPageIcons = (
+    txData?: Array<[number, string, unknown, number, boolean]>
+): boolean => {
+    if (!Array.isArray(txData)) return true;
+    return txData.some((d) => typeof d?.[1] === 'string' && ICON_RELEVANT_ATTR.test(d[1]));
+};
+
 const scheduleCacheInvalidation = () => {
     if (cacheInvalidationTimer) {
         clearTimeout(cacheInvalidationTimer);
@@ -55,7 +69,11 @@ export const pageIconsLoad = async () => {
         setActiveTabIcon();
     });
     if (typeof logseq.DB?.onChanged === 'function') {
-        unregisterDbListener = logseq.DB.onChanged(() => scheduleCacheInvalidation());
+        unregisterDbListener = logseq.DB.onChanged((e) => {
+            if (changeAffectsPageIcons(e?.txData)) {
+                scheduleCacheInvalidation();
+            }
+        });
     }
 }
 
