@@ -1,0 +1,72 @@
+/* Copy-to-clipboard buttons for code blocks and inline code.
+   Ported from https://github.com/vyleung/logseq-copy-code-plugin (MIT). */
+
+/* Code blocks -------------------------------------------------------------- */
+.cp__fenced-code-block.awLi-code-block {
+    position: relative;
+}
+.awLi-copy-code-btn {
+    position: absolute;
+    top: var(--awLi-copy-code-top, 6px);
+    right: var(--awLi-copy-code-right, 8px);
+    z-index: 99;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ls-primary-text-color, inherit);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+.cp__fenced-code-block.awLi-code-block:hover .awLi-copy-code-btn {
+    opacity: 0.55;
+}
+.awLi-copy-code-btn:hover {
+    opacity: 1 !important;
+}
+.awLi-copy-code-btn.awLi-copy-code-btn--done {
+    opacity: 1 !important;
+    color: var(--ls-active-primary-color, #5b8def);
+}
+.awLi-copy-code-btn svg {
+    width: 1.1em;
+    height: 1.1em;
+}
+
+/* Inline code -------------------------------------------------------------- */
+.awLi-copy-code-inline-btn {
+    display: none;
+    vertical-align: middle;
+    align-items: center;
+    /* No left gap: keeps the hover surface continuous from code to button so the
+       button stays reachable while it's only shown on hover. */
+    margin: 0;
+    padding: 0 0.15em;
+    border: none;
+    background: none;
+    color: var(--ls-primary-text-color, inherit);
+    cursor: pointer;
+    opacity: 0.6;
+}
+.awLi-copy-code-inline-btn:hover {
+    opacity: 1;
+}
+.awLi-copy-code-inline-btn svg {
+    width: 0.9em;
+    height: 0.9em;
+}
+.awLi-copy-code-inline-btn.awLi-copy-code-inline-btn--done {
+    opacity: 1;
+    color: var(--ls-active-primary-color, #5b8def);
+}
+/* Hover-to-reveal: show when hovering the code or the button itself. */
+body:not(.is-awLi-inline-code-always) code:hover + .awLi-copy-code-inline-btn,
+body:not(.is-awLi-inline-code-always) .awLi-copy-code-inline-btn:hover {
+    display: inline-flex;
+}
+/* Always-show mode. */
+body.is-awLi-inline-code-always .awLi-copy-code-inline-btn {
+    display: inline-flex;
+}

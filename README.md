@@ -1,17 +1,13 @@
-## Other my plugins/themes
-* ✨ [Tabler picker](https://github.com/yoyurec/logseq-tabler-picker)
-* 📝 [Awesome Content](https://github.com/yoyurec/logseq-awesome-content)
-* 🪓 [Awesome UI](https://github.com/yoyurec/logseq-awesome-ui)
-* 🎨 [Awesome Styler](https://github.com/yoyurec/logseq-awesome-styler)
-* 📋 [Awesome Props](https://github.com/yoyurec/logseq-awesome-props)
-* 📰 [Banners](https://github.com/yoyurec/logseq-banners-plugin)
-* 📌 [Sticky Headers](https://github.com/yoyurec/logseq-sticky-headers) experimental
+## Other plugins integrated
 
-## If you ❤ what i'm doing - you can support my work! ☕
+- https://github.com/RubenSmn/logseq-copy-url
+- https://github.com/YU000jp/logseq-plugin-confirmation-hyperlink
+- https://github.com/vyleung/logseq-copy-code-plugin
 
-<a href="https://www.buymeacoffee.com/yoyurec"><img src="https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=&slug=yoyurec&button_colour=FFDD00&font_colour=000000&font_family=Lato&outline_colour=000000&coffee_colour=ffffff" /></a>
+---
 
-<h1 align="center">"Awesome Links" plugin for Logseq</h1>
+# "Awesome Links" plugin for Logseq
+
 <p align="center">
     <a href="https://github.com/yoyurec/logseq-awesome-links">
         <img src="https://github.com/yoyurec/logseq-awesome-links/raw/main/icon.png" alt="logo" width="128" height="128" />
@@ -29,6 +25,7 @@
     * Inherit icon from hierarchy root item or it's props
 * In addition page links & tags **color** `color: "value"` <a href="#-page-colors">🡖</a>
 * Page icons`icon::`extended from Emoji to hundreds icons set via Nerd fonts support <a href="#-custom-page-icons">🡖</a>
+* **Copy code** button for code blocks and inline code <a href="#-copy-code">🡖</a>
 
 ![](https://github.com/yoyurec/logseq-awesome-links/raw/main/screenshots/logseq-awesome-links.png)
 
@@ -124,6 +121,10 @@ Native Logseq props `icon::` extended with Nerd icons font:
 * paste to `icon::` page property
 
 ![](https://github.com//yoyurec/logseq-tabler-picker/raw/main/screenshots/screen.png)
+
+### 📋 Copy code
+
+Adds a copy-to-clipboard button to code blocks (top-right corner, shown on hover) and next to inline code. Clicking copies the raw code content and briefly shows a checkmark. Both can be toggled independently in settings, the code block button's top/right offset is configurable, and the inline button can be set to always show instead of only on hover.
 
 ### 📆 Journal icon
 

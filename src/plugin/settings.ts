@@ -1,5 +1,6 @@
 import { LSPluginBaseInfo } from '@logseq/libs/dist/LSPlugin.user';
 import { toggleConfirmHyperlinkFeature } from '../modules/confirmHyperlink/confirmHyperlink';
+import { toggleCopyCodeFeature, toggleCopyCodeInlineFeature, refreshInlineAlways, refreshBlockPosition } from '../modules/copyCode/copyCode';
 import { toggleCopyBlockRefFeature, toggleCopyUrlFeature } from '../modules/copyUrl/copyUrl';
 import { toggleFaviconsFeature, toggleInheritExtColor } from '../modules/favIcons/favIcons';
 import { globals } from '../modules/globals';
@@ -67,6 +68,18 @@ const onSettingsChangedCallback = (settings: LSPluginBaseInfo['settings'], oldSe
     }
     if (settingsDiff.includes('confirmHyperlinkEnabled')) {
         toggleConfirmHyperlinkFeature();
+    }
+    if (settingsDiff.includes('copyCodeEnabled')) {
+        toggleCopyCodeFeature();
+    }
+    if (settingsDiff.includes('copyCodeButtonTop') || settingsDiff.includes('copyCodeButtonRight')) {
+        refreshBlockPosition();
+    }
+    if (settingsDiff.includes('copyCodeInlineEnabled')) {
+        toggleCopyCodeInlineFeature();
+    }
+    if (settingsDiff.includes('copyCodeInlineAlwaysShow')) {
+        refreshInlineAlways();
     }
     if (settingsDiff.includes('pageIconsEnabled') || settingsDiff.includes('inheritFromHierarchy') || settingsDiff.includes('defaultJournalProps') || settingsDiff.includes('fixLowContrast')) {
         toggleIconsFeature();

@@ -1,4 +1,5 @@
 import { setConvertButtons } from '../confirmHyperlink/confirmHyperlink';
+import { setCopyCodeButtons, setInlineCopyButtons } from '../copyCode/copyCode';
 import { setCopyButtons, setCopyRefButtons } from '../copyUrl/copyUrl';
 import { setFavicons } from '../favIcons/favIcons';
 import { globals, doc } from '../globals';
@@ -51,6 +52,14 @@ const linksObserverCallback: MutationCallback = function (mutationsList) {
                 if (refList.length) {
                     setCopyRefButtons(refList);
                 }
+            }
+            // copy-code buttons (code blocks)
+            if (globals.pluginConfig.copyCodeEnabled) {
+                setCopyCodeButtons(addedNode);
+            }
+            // copy-code buttons (inline code)
+            if (globals.pluginConfig.copyCodeInlineEnabled) {
+                setInlineCopyButtons(addedNode);
             }
         }
     }
