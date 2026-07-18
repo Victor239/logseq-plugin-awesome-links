@@ -65,6 +65,27 @@ export const settingsConfig: SettingSchemaDesc[] = [
         default: '🔗',
     },
     {
+        key: 'flaresolverrHeading',
+        title: 'Cloudflare fallback',
+        description: 'Use a self-hosted FlareSolverr instance to get titles from sites that block the direct request',
+        type: 'heading',
+        default: null,
+    },
+    {
+        key: 'flaresolverrUrl',
+        title: '',
+        description: 'FlareSolverr base URL (e.g. https://flaresolverr.example.com). Used as a fallback to fetch page titles from sites (e.g. Cloudflare-protected) that block the direct request. Leave blank to disable.',
+        type: 'string',
+        default: '',
+    },
+    {
+        key: 'flaresolverrTimeout',
+        title: '',
+        description: 'FlareSolverr max solve time, in seconds',
+        type: 'string',
+        default: '60',
+    },
+    {
         key: 'codeHeading',
         title: 'Code',
         description: '',

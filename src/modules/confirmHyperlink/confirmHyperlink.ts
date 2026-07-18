@@ -12,39 +12,100 @@ const HYPERLINK_BTN_CLASS = 'awLi-hyperlink-btn';
 
 let commandsRegistered = false;
 
-// Pull the page title from a URL. The fetch is proxied through logseq.Net so it works
-// from the lsp:// plugin origin without tripping CORS (a plain fetch() to an arbitrary
-// site is blocked there — see favIcons/utils for the same workaround). Returns '' when
-// the title can't be retrieved (blocked, offline, no <title>, etc.).
-const getTitleFromURL = async (url: string): Promise<string> => {
-    let html = '';
-    const net = (logseq as any)?.Net;
-    try {
-        if (net?.request) {
-            const response = await net.request({ url, responseType: 'text' });
-            if (!response.ok) {
-                return '';
-            }
-            html = typeof response.body === 'string' ? response.body : await response.text();
-        } else {
-            const response = await fetch(url);
-            if (!response.ok) {
-                return '';
-            }
-            html = await response.text();
-        }
-    } catch (err) {
-        console.error('[awesomeLinks] failed to fetch title:', err);
-        return '';
-    }
-
+// Extract a display title from page HTML, preferring <title>, then Open Graph /
+// Twitter card meta tags, then the first <h1>. Returns '' when none are present.
+const parseTitleFromHtml = (html: string): string => {
     const parsed = new DOMParser().parseFromString(html, 'text/html');
-    const title = parsed.querySelector('title')?.textContent?.trim()
+    return parsed.querySelector('title')?.textContent?.trim()
         || parsed.querySelector('meta[property="og:title"]')?.getAttribute('content')?.trim()
         || parsed.querySelector('meta[name="twitter:title"]')?.getAttribute('content')?.trim()
         || parsed.querySelector('h1')?.textContent?.trim()
         || '';
-    return title;
+}
+
+// Detect a Cloudflare (or similar) bot-protection interstitial served in place of the
+// real page — either a non-OK response or a well-known challenge <title>. This is the
+// signal to retry via FlareSolverr.
+const isChallengeHtml = (html: string, ok: boolean): boolean => {
+    if (!ok) {
+        return true;
+    }
+    const title = parseTitleFromHtml(html).toLowerCase();
+    return title === 'just a moment...'
+        || title.includes('attention required')
+        || title.includes('checking your browser')
+        || title.includes('verifying you are human');
+}
+
+// Fetch page HTML through a self-hosted FlareSolverr instance, which solves the
+// Cloudflare challenge in a headless browser and returns the real page. Returns '' when
+// FlareSolverr is unavailable or can't solve. Uses logseq.Net so the POST is proxied
+// through the host process (avoiding CORS from the lsp:// origin).
+const fetchViaFlaresolverr = async (url: string): Promise<string> => {
+    const net = (logseq as any)?.Net;
+    if (!net?.request) {
+        return '';
+    }
+    const base = ((globals.pluginConfig.flaresolverrUrl as string) || '').trim().replace(/\/+$/, '');
+    if (!base) {
+        return '';
+    }
+    const timeoutMs = (parseInt(globals.pluginConfig.flaresolverrTimeout, 10) || 60) * 1000;
+    try {
+        const res = await net.request({
+            url: `${base}/v1`,
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cmd: 'request.get', url, maxTimeout: timeoutMs }),
+            responseType: 'json',
+            timeout: timeoutMs + 5000,
+        });
+        if (!res.ok) {
+            return '';
+        }
+        const data = typeof res.body === 'string' ? JSON.parse(res.body) : res.body;
+        if (data?.status !== 'ok') {
+            return '';
+        }
+        return data.solution?.response || '';
+    } catch (err) {
+        console.error('[awesomeLinks] flaresolverr failed:', err);
+        return '';
+    }
+}
+
+// Pull the page title from a URL. The fetch is proxied through logseq.Net so it works
+// from the lsp:// plugin origin without tripping CORS (a plain fetch() to an arbitrary
+// site is blocked there — see favIcons/utils for the same workaround). Sites behind
+// Cloudflare bot-protection return a challenge page instead of real HTML; when a
+// FlareSolverr URL is configured we retry through it. Returns '' when the title can't
+// be retrieved (blocked, offline, no <title>, etc.).
+const getTitleFromURL = async (url: string): Promise<string> => {
+    let html = '';
+    let ok = false;
+    const net = (logseq as any)?.Net;
+    try {
+        if (net?.request) {
+            const response = await net.request({ url, responseType: 'text' });
+            ok = response.ok;
+            html = typeof response.body === 'string' ? response.body : await response.text();
+        } else {
+            const response = await fetch(url);
+            ok = response.ok;
+            html = await response.text();
+        }
+    } catch (err) {
+        console.error('[awesomeLinks] failed to fetch title:', err);
+    }
+
+    if (isChallengeHtml(html, ok)) {
+        const solved = await fetchViaFlaresolverr(url);
+        if (solved) {
+            html = solved;
+        }
+    }
+
+    return parseTitleFromHtml(html);
 }
 
 // Strip characters that would break Logseq Markdown if dropped verbatim into a link label.
