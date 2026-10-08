@@ -33,6 +33,7 @@ export const pluginLoad = () => {
 const registerPlugin = async () => {
     setTimeout(() => {
         if (doc.head) {
+            doc.getElementById('css-awLi')?.remove();
             doc.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" id="css-awLi" href="lsp://logseq.io/${globals.pluginID}/dist/assets/awesomeLinks.css">`)
         }
     }, 500);
@@ -66,6 +67,7 @@ export const runStuff = async () => {
 
 export const stopStuff = () => {
     body.classList.remove(globals.isPluginEnabled);
+    doc.getElementById('css-awLi')?.remove();
     pageIconsUnload();
     faviconsUnload();
     copyUrlUnload();
