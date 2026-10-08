@@ -88,10 +88,6 @@ export const setFavicons = async (extLinkList?: HTMLElement[]) => {
 }
 
 const setIconToExtItem = async (extLinkItem: HTMLAnchorElement) => {
-    const oldFav = extLinkItem.querySelector('.awLi-favicon');
-    if (oldFav) {
-        oldFav.remove();
-    }
     const url = extLinkItem.href;
     let faviconData: favRecord = {
         format: 'img',
@@ -123,6 +119,10 @@ const setIconToExtItem = async (extLinkItem: HTMLAnchorElement) => {
             persistFavIcon(hostname, faviconData);
         }
     }
+    // Remove old icons only after the await: concurrent calls for the same link (initial scan +
+    // observer, nested mutations) would otherwise all clear before any inserts, stacking icons.
+    // Removal and insertion below run synchronously, so the last caller wins.
+    extLinkItem.querySelectorAll('.awLi-favicon').forEach((oldFav) => oldFav.remove());
     if (faviconData.format === 'img') {
         // use IMG
         const fav = doc.createElement('img');
