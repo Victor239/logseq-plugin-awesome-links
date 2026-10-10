@@ -1,4 +1,5 @@
 import { doc, globals } from '../globals';
+import { hasFollowingButton } from '../utils';
 
 import copyUrlStyles from './copyUrl.css?inline';
 
@@ -63,7 +64,7 @@ export const setCopyButtons = (extLinkList?: HTMLElement[]) => {
 
 const setCopyButtonToExtItem = (extLinkItem: HTMLAnchorElement) => {
     // Avoid duplicates — a copy button already follows this link.
-    if (extLinkItem.nextElementSibling?.classList.contains(COPY_BTN_CLASS)) {
+    if (hasFollowingButton(extLinkItem, COPY_BTN_CLASS)) {
         return;
     }
     // Skip links that live inside a block reference (a `.page-reference` with a block
@@ -123,7 +124,7 @@ export const setCopyRefButtons = (refList?: HTMLElement[]) => {
 
 const setCopyButtonToRefItem = (refItem: HTMLElement) => {
     // Avoid duplicates — a copy button already follows this reference.
-    if (refItem.nextElementSibling?.classList.contains(COPY_REF_BTN_CLASS)) {
+    if (hasFollowingButton(refItem, COPY_REF_BTN_CLASS)) {
         return;
     }
     const dataRef = refItem.getAttribute('data-ref');

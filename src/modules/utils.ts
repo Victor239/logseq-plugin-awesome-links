@@ -137,3 +137,17 @@ export const ejectPluginCSS = (iframeId: string, label: string) => {
     }
     pluginIframe.contentDocument?.getElementById(label)?.remove();
 }
+
+// Several features insert buttons right after the same element (copy URL, convert to
+// hyperlink, ...), each pushing the others further along. Check the whole run of
+// plugin buttons that follows `el`, not just the next sibling, for one of `className`.
+export const hasFollowingButton = (el: Element, className: string): boolean => {
+    let sibling = el.nextElementSibling;
+    while (sibling?.tagName === 'BUTTON' && [...sibling.classList].some((c) => c.startsWith('awLi-'))) {
+        if (sibling.classList.contains(className)) {
+            return true;
+        }
+        sibling = sibling.nextElementSibling;
+    }
+    return false;
+}

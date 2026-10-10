@@ -1,4 +1,5 @@
 import { doc, globals } from '../globals';
+import { hasFollowingButton } from '../utils';
 
 import confirmHyperlinkStyles from './confirmHyperlink.css?inline';
 
@@ -202,7 +203,7 @@ export const setConvertButtons = (extLinkList?: HTMLElement[]) => {
 
 const setConvertButtonToExtItem = (extLinkItem: HTMLAnchorElement) => {
     // Avoid duplicates — a convert button already follows this link.
-    if (extLinkItem.nextElementSibling?.classList.contains(HYPERLINK_BTN_CLASS)) {
+    if (hasFollowingButton(extLinkItem, HYPERLINK_BTN_CLASS)) {
         return;
     }
     const href = extLinkItem.getAttribute('href') || '';
