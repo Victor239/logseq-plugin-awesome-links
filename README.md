@@ -1,148 +1,72 @@
+# "Awesome Links" plugin for Logseq
+
+Fork of [yoyurec/logseq-awesome-links](https://github.com/yoyurec/logseq-awesome-links). The page icon, page colour, icon font and journal icon features were removed because Logseq DB graphs now have native page icons (emoji or Tabler, set via the icon picker and inherited from tags). What remains is focused on links, block references and code.
+
+* **Favicons** for external links (with caching) <a href="#-favicons-for-external-links">🡖</a>
+* **Copy URL** button next to external links <a href="#-copy-url-and-copy-block-ref">🡖</a>
+* **Copy block ref** button next to block references <a href="#-copy-url-and-copy-block-ref">🡖</a>
+* **Convert bare URL to Markdown hyperlink** (fetches the page title) <a href="#-convert-to-hyperlink">🡖</a>
+* **Copy code** button for code blocks and inline code <a href="#-copy-code">🡖</a>
+* **Block ref and breadcrumb link fixes** <a href="#-block-ref-and-breadcrumb-link-fixes">🡖</a>
+
+## Contents
+
+- [Other plugins integrated](#other-plugins-integrated)
+- [Install](#install)
+- [Features](#features)
+  - [Favicons for external links](#-favicons-for-external-links)
+  - [Copy URL and copy block ref](#-copy-url-and-copy-block-ref)
+  - [Convert to hyperlink](#-convert-to-hyperlink)
+  - [Copy code](#-copy-code)
+  - [Block ref and breadcrumb link fixes](#-block-ref-and-breadcrumb-link-fixes)
+- [Credits](#credits)
+- [License](#license)
+
 ## Other plugins integrated
 
 - https://github.com/RubenSmn/logseq-copy-url
 - https://github.com/YU000jp/logseq-plugin-confirmation-hyperlink
 - https://github.com/vyleung/logseq-copy-code-plugin
 
----
-
-# "Awesome Links" plugin for Logseq
-
-<p align="center">
-    <a href="https://github.com/yoyurec/logseq-awesome-links">
-        <img src="https://github.com/yoyurec/logseq-awesome-links/raw/main/icon.png" alt="logo" width="128" height="128" />
-    </a>
-</p>
-
-* Custom **journal icon** <a href="#-journal-icon">🡖</a>
-* **Favicons** for external links (with caching) <a href="#-auto-favicons-for-external-links">🡖</a>
-* **Colors** for external internal links
-* **Pages icons/colors** for internal links & tags (shows in content, sidebar, page title & tabs) <a href="#-page-icons">🡖</a>
-    * Common page `icon::`
-    * Icon for cases when the page is an alias
-    * Inherit icon from page prop
-    * Inherit icon for cases when the prop is an alias
-    * Inherit icon from hierarchy root item or it's props
-* In addition page links & tags **color** `color: "value"` <a href="#-page-colors">🡖</a>
-* Page icons`icon::`extended from Emoji to hundreds icons set via Nerd fonts support <a href="#-custom-page-icons">🡖</a>
-* **Copy code** button for code blocks and inline code <a href="#-copy-code">🡖</a>
-
-![](https://github.com/yoyurec/logseq-awesome-links/raw/main/screenshots/logseq-awesome-links.png)
-
-
 ## Install
-From Logseq store - `Plugins -> Marketplace`
 
-![](https://github.com/yoyurec/logseq-awesome-links/raw/main/screenshots/market.png)
-
-### Recommended plugin
-
-* ✨ [Tabler picker](https://github.com/yoyurec/logseq-tabler-picker)
+Build with `pnpm install && pnpm build`, then in Logseq enable developer mode and use `Plugins -> Load unpacked plugin` on this folder.
 
 ## Features
 
-### ⭐ Auto favicons for external links
+### ⭐ Favicons for external links
+
+Shows the site's favicon before each external link. Favicons are cached in localStorage for 12 months. Sites with no favicon get a globe icon; temporary fetch failures are retried on the next visit.
 
 <img src="https://github.com/yoyurec/logseq-awesome-links/raw/main/screenshots/favicons.png" width="500">
 
-### ✨ Page icons
+### 📋 Copy URL and copy block ref
 
-Enable feature to show Logseq page (or aliased page) icon for internal links in content.
-In addition you can config icon inheriting from page property referenced page, to avoid manual setting `icon::` for common pages.
-For ex.:
-* create "Projects" page, set `icon:: 🎯` for it
-* create "Some project" page, set `page-type:: [[Projects]]`
-* set in plugin settings "Inherit icon from..." `page-type`
-* ...and all pages with `page-type:: [[Projects]]` will have inherited "Projects" page icon 🎯!
+Adds a copy-to-clipboard button after external links (copies the URL; for `mailto:` links, just the address) and after block references (copies `[[<uuid>]]`). Each can be toggled in settings.
 
-Hierarchy ex.:
-* create "Location" page, set `icon:: 🌍` for it
-* create "Ukraine" page, set `page-type:: [[Location]]`
-* set in plugin settings "Inherit icon from..." `page-type`
-* create page [[Ukraine/Kyiv]]
-* ...page "Ukraine/Kyiv" will have inherited "Location" page icon 🌍!
+### 🔗 Convert to hyperlink
 
-Inherited icons also will be shown on current page title, current tab (if "Tabs" plugin installed) and sidebar.
+Adds a button next to bare URLs that replaces the URL with `[page title](url)`. Settings:
 
-To disable icon for custom markdown links - start link text with space:
-```
- [→]([[books]]) — [[📖 →]]
-[ →]([[books]]) — [[ →]]
-```
-
-To disable icon for specific page if it was inherited, but not needed
-```
-icon:: none
-```
-
-To hide page title (show only icon):
-```
-hidetitle:: true
-```
-
-Journal pages default props (cose there is no inherit from) can be configured in Settings (⚠ no quotes in colors!).
-
-<img src="https://github.com/yoyurec/logseq-awesome-links/raw/main/screenshots/page-icons.png" width="640">
-
-### 🎨 Page colors
-
-To customize link color, add property _(to page or to inherited page)_ `color::` with double quotes. Any valid CSS value (for ex [color names](https://enes.in/sorted-colors) )
-
-`color:: "#00ff00"`
-
-<img src="https://github.com/yoyurec/logseq-awesome-links/raw/main/screenshots/page-colors.png" width="540">
-
-
-![](https://github.com/yoyurec/logseq-awesome-links/raw/main/screenshots/tag-colors.png)
-
-### 📄 Custom page icons
-
-#### Nerd font
-
-3600+ icons combined from popular sets (Font Awesome, Material Design, SetiUI, etc...)!
-Native Logseq props `icon::` extended with Nerd icons font:
-* Search in collection ([Icons Cheat Sheet](https://www.nerdfonts.com/cheat-sheet)),
-* select
-* press "Copy icon",
-* paste to `icon::` page property
-
-Banners & Tabs plugin support included 😎
-
-<img src="https://github.com/yoyurec/logseq-awesome-links/raw/main/screenshots/nerd-icons.png" width="640">
-
-<img src="https://github.com/yoyurec/logseq-awesome-links/raw/main/screenshots/nerd.png" width="640">
-
-
-#### Tabler icons
-2800+ icons
-Native Logseq props `icon::` extended with Nerd icons font:
-* Install ✨ [Tabler picker](https://github.com/yoyurec/logseq-tabler-picker) plugin
-* Search and click on icon to copy,
-* paste to `icon::` page property
-
-![](https://github.com//yoyurec/logseq-tabler-picker/raw/main/screenshots/screen.png)
+* Button label (emoji or text).
+* Whether to still insert a hyperlink when the title can't be fetched.
+* Title cleanup rules, one per line as `url-regex -> title-regex -> replacement` (lines starting with `#` are comments). The default strips the GitHub suffix from issue, PR and discussion titles.
+* Optional [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) base URL and timeout, used as a fallback for sites (e.g. Cloudflare-protected) that block the direct request.
 
 ### 📋 Copy code
 
 Adds a copy-to-clipboard button to code blocks (top-right corner, shown on hover) and next to inline code. Clicking copies the raw code content and briefly shows a checkmark. Both can be toggled independently in settings, the code block button's top/right offset is configurable, and the inline button can be set to always show instead of only on hover.
 
-### 📆 Journal icon
+### 🧭 Block ref and breadcrumb link fixes
 
-Can be customized in settings.
-Delete value to disable feature.
+Always on:
 
-<img src="https://github.com/yoyurec/logseq-awesome-links/raw/main/screenshots/journal-icon.png" width="500">
-
-
-## What is Logseq?
-Logseq is a privacy-first, open-source knowledge base. Visit https://logseq.com for more information.
-
-## Support
-* Read about Logseq plugin updates on Dicscord - https://discord.com/channels/725182569297215569/896368413243494430
-* Ask about Logseq plugins on Dicscord - https://discord.com/channels/725182569297215569/752845167030960141
-* If you have any questions, issues or feature request, use the issue submission on GitHub: https://github.com/yoyurec/logseq-awesome-links/issues
+* A block reference whose block is a single Markdown link is styled like a link, and clicking it opens the referenced block instead of the URL.
+* Clicking a hyperlink inside a breadcrumb navigates to the block without also opening the URL.
 
 ## Credits
+
+* Original plugin by [yoyurec](https://github.com/yoyurec/logseq-awesome-links)
 * Icon - https://www.flaticon.com/free-icon/clicking_1721678
 
 ## License
