@@ -14,6 +14,6 @@ export const globals: globalContextType = {
     pluginConfig: null,
     isPluginEnabled: 'is-lct-enabled',
     extLinksSelector: '.external-link',
-    favIconsCache: Object.create(null),
+    favIconsCache: new Map(),
 };
 

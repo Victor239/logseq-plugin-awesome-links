@@ -38,7 +38,8 @@ const loadPersistedFavIconCache = (): Map<string, Promise<favRecord>> => {
             }
             localStorage.removeItem('awLi-favicon-cache-v1');
         }
-        const raw = localStorage.getItem(PERSIST_KEY);
+        // Pre-rename SVG entries carry the old class, which escapes our CSS and icon removal (stacking).
+        const raw = localStorage.getItem(PERSIST_KEY)?.replaceAll('awLi-favicon', 'lct-favicon');
         if (!raw) {
             return map;
         }
@@ -131,6 +132,10 @@ const setIconToExtItem = async (extLinkItem: HTMLAnchorElement) => {
         // use IMG
         const fav = doc.createElement('img');
         fav.classList.add('lct-favicon');
+        // Intrinsic size attrs so the icon can't balloon if the injected
+        // stylesheet is missing or an ancestor overrides .lct-favicon sizing.
+        fav.width = 16;
+        fav.height = 16;
         fav.src = faviconData.src;
         extLinkItem.insertAdjacentElement('afterbegin', fav);
         return;
@@ -138,6 +143,9 @@ const setIconToExtItem = async (extLinkItem: HTMLAnchorElement) => {
     if (faviconData.format === 'svg') {
         // use default SVG
         extLinkItem.insertAdjacentHTML('afterbegin', faviconData.src);
+        // Set on insert, not in the string: persisted cache entries predate any attrs in src.
+        extLinkItem.firstElementChild?.setAttribute('width', '16');
+        extLinkItem.firstElementChild?.setAttribute('height', '16');
     }
 }
 
