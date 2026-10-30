@@ -38,7 +38,7 @@ Build with `pnpm install && pnpm build`, then in Logseq enable developer mode an
 
 Shows the site's favicon before each external link. Favicons are cached in localStorage for 12 months. Sites with no favicon get a globe icon; temporary fetch failures are retried on the next visit.
 
-<img src="https://github.com/yoyurec/logseq-awesome-links/raw/main/screenshots/favicons.png" width="500">
+<img src="screenshots/favicons.png" width="500">
 
 ### 📋 Copy URL and copy block ref
 

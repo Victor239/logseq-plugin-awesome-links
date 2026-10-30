@@ -38,7 +38,7 @@
         "icon": "./icon.png",
         "id": "victor-logseq-link-copy-tools"
     },
-    "repository": "https://github.com/yoyurec/logseq-awesome-links.git",
+    "repository": "https://github.com/Victor239/logseq-plugin-link-copy-tools.git",
     "effect": true,
     "sponsors": [
         "https://www.buymeacoffee.com/yoyurec"
