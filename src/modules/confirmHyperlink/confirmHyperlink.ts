@@ -109,6 +109,39 @@ const getTitleFromURL = async (url: string): Promise<string> => {
     return parseTitleFromHtml(html);
 }
 
+// Apply user-configured title cleanup rules (settings key `confirmHyperlinkRules`).
+// Each non-empty, non-comment line is `url-regex -> title-regex -> replacement`;
+// when the URL matches url-regex the title-regex is replaced in the title.
+// `->` is used as delimiter because `|` is common inside regex alternations.
+// Invalid regexes or malformed lines are skipped.
+const applyTitleRules = (title: string, url: string): string => {
+    const lines = ((globals.pluginConfig.confirmHyperlinkRules as string) || '').split('\n');
+    for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) {
+            continue;
+        }
+        const parts = line.split('->');
+        if (parts.length < 2) {
+            continue;
+        }
+        const urlPattern = parts[0].trim();
+        const titlePattern = parts[1].trim();
+        const replacement = parts.slice(2).join('->').trim();
+        if (!urlPattern || !titlePattern) {
+            continue;
+        }
+        try {
+            if (new RegExp(urlPattern, 'i').test(url)) {
+                title = title.replace(new RegExp(titlePattern, 'g'), replacement).trim();
+            }
+        } catch (err) {
+            console.error('[awesomeLinks] invalid title rule:', line, err);
+        }
+    }
+    return title;
+}
+
 // Strip characters that would break Logseq Markdown if dropped verbatim into a link label.
 const sanitizeTitle = (title: string): string => {
     return title
@@ -150,7 +183,7 @@ const convertUrlInBlock = async (url: string, blockUuid: string): Promise<boolea
         }
     }
 
-    const label = sanitizeTitle(title);
+    const label = sanitizeTitle(applyTitleRules(title, url));
     const isPdf = url.toLowerCase().endsWith('.pdf');
     const replacement = `${isPdf ? '!' : ''}[${label}](${url})`;
     // A bare URL may render either as plain `url` or as the auto-linked `[url](url)`.

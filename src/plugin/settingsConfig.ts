@@ -65,6 +65,14 @@ export const settingsConfig: SettingSchemaDesc[] = [
         default: '🔗',
     },
     {
+        key: 'confirmHyperlinkRules',
+        title: '',
+        description: 'Title cleanup rules when converting: one per line as `url-regex -> title-regex -> replacement`. Lines starting with # are comments.',
+        type: 'string',
+        inputAs: 'textarea',
+        default: 'github\\.com/[^/]+/[^/]+/(issues|pull|discussions)/\\d+ ->  · (Issue|Pull Request|Discussion) #\\d+ · [^·]+ · GitHub$ -> ',
+    },
+    {
         key: 'flaresolverrHeading',
         title: 'Cloudflare fallback',
         description: 'Use a self-hosted FlareSolverr instance to get titles from sites that block the direct request',
