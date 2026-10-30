@@ -21,8 +21,3 @@ svg.awLi-favicon {
     height: 1.2em;
     color: #808080;
 }
-
-/* color */
-.awLi-color:is(.external-link) {
-    color: var(--awLi-color) !important;
-}

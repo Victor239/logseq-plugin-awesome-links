@@ -1,7 +1,6 @@
 import { doc, globals } from '../globals';
 // import { stopLinksObserver } from '../linksObserver/linksObserver';
-import { getPropsByPageName } from '../pageIcons/queries';
-import { getBase64FromUrl, isNeedLowContrastFix } from '../utils';
+import { getBase64FromUrl } from '../utils';
 
 import favIconsStyles from './favIcons.css?inline';
 
@@ -81,9 +80,6 @@ export const setFavicons = async (extLinkList?: HTMLElement[]) => {
     for (let i = 0; i < extLinkList.length; i++) {
         const extLinkItem = extLinkList[i] as HTMLAnchorElement;
         setIconToExtItem(extLinkItem);
-        if (globals.pluginConfig.inheritExtColor) {
-            setColorToExtItem(extLinkItem);
-        }
     }
 }
 
@@ -252,32 +248,6 @@ const getFaviconData = async (url: string): Promise<favRecord> => {
     return favIcon;
 }
 
-const setColorToExtItem = async (extLinkItem: HTMLAnchorElement) => {
-    const parentRef = extLinkItem.closest('.ls-block[data-refs-self]');
-    if (!parentRef) {
-        return;
-    }
-    const refPageAttr = parentRef.getAttribute('data-refs-self') || '';
-    const refPageArray = JSON.parse(refPageAttr);
-    if (!refPageArray.length) {
-        return;
-    }
-    const refPageTitle = refPageArray[0].toLowerCase();
-    if (refPageTitle) {
-        const pageProps = await getPropsByPageName(refPageTitle);
-        if (pageProps) {
-            const pageColor = pageProps['color'];
-            if (pageColor && pageColor !== 'none') {
-                extLinkItem.style.setProperty('--awLi-color', pageColor);
-                extLinkItem.classList.add('awLi-color');
-                if (globals.pluginConfig.fixLowContrast && isNeedLowContrastFix(pageColor, globals.themeBg)) {
-                    extLinkItem.classList.add('awLi-stroke');
-                }
-            }
-        }
-    }
-}
-
 const removeFavicons = () => {
     const favicons = doc.querySelectorAll('.awLi-favicon');
     if (favicons.length) {
@@ -287,39 +257,11 @@ const removeFavicons = () => {
     }
 }
 
-const setFaviconsColor = () => {
-    const extLinkList = [...doc.querySelectorAll(globals.extLinksSelector)];
-    if (extLinkList.length) {
-        for (let i = 0; i < extLinkList.length; i++) {
-            setColorToExtItem(extLinkList[i]);
-        }
-    }
-}
-
-const removeFaviconsColor = () => {
-    const extLinkList = [...doc.querySelectorAll(globals.extLinksSelector)];
-    if (extLinkList.length) {
-        for (let i = 0; i < extLinkList.length; i++) {
-            const extLinkItem = extLinkList[i] as HTMLAnchorElement;
-            extLinkItem.style.setProperty('--awLi-color', '');
-            extLinkItem.classList.remove('awLi-color', 'awLi-stroke');
-        }
-    }
-}
-
 export const toggleFaviconsFeature = () => {
     if (globals.pluginConfig.faviconsEnabled) {
         faviconsLoad();
     } else {
         faviconsUnload();
-    }
-}
-
-export const toggleInheritExtColor = () => {
-    if (globals.pluginConfig.inheritExtColor) {
-        setFaviconsColor();
-    } else {
-        removeFaviconsColor();
     }
 }
 

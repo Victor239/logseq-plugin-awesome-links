@@ -1,6 +1,6 @@
 {
     "name": "victor-logseq-awesome-links",
-    "description": "Favicons for external links, page icons for internal",
+    "description": "Favicons, copy buttons and hyperlink conversion for links, block refs and code",
     "version": "1.15.16",
     "author": "yoyurec <yoyurec@gmail.com>",
     "main": "dist/index.html",
