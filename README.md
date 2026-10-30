@@ -1,6 +1,6 @@
 # "Link & Copy Tools" plugin for Logseq
 
-Features for links, block references and code in Logseq. Forked from Awesome Links (see [Credits](#credits)); the page icon, page colour, icon font and journal icon features were removed because Logseq DB graphs now have native page icons (emoji or Tabler, set via the icon picker and inherited from tags).
+Features for links, block references and code in Logseq.
 
 * **Favicons** for external links (with caching) <a href="#-favicons-for-external-links">🡖</a>
 * **Copy URL** button next to external links <a href="#-copy-url-and-copy-block-ref">🡖</a>
@@ -65,8 +65,6 @@ Forked and merged from:
 * [RubenSmn/logseq-copy-url](https://github.com/RubenSmn/logseq-copy-url)
 * [YU000jp/logseq-plugin-confirmation-hyperlink](https://github.com/YU000jp/logseq-plugin-confirmation-hyperlink)
 * [vyleung/logseq-copy-code-plugin](https://github.com/vyleung/logseq-copy-code-plugin)
-
-Icon - https://www.flaticon.com/free-icon/clicking_1721678
 
 ## License
 
