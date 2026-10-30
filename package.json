@@ -16,9 +16,7 @@
         }
     },
     "dependencies": {
-        "@logseq/libs": "file:../logseq/libs",
-        "color2k": "^2.0.2",
-        "fastdom": "^1.0.11"
+        "@logseq/libs": "file:../logseq/libs"
     },
     "devDependencies": {
         "@semantic-release/changelog": "^6.0.2",
