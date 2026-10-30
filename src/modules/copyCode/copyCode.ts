@@ -7,15 +7,16 @@ const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0
 
 const checkIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>`;
 
-const STYLE_KEY = 'awLi-copy-code-css';
+const STYLE_KEY = 'lct-copy-code-css';
 
-const COPY_CODE_BTN_CLASS = 'awLi-copy-code-btn';
-const COPY_CODE_INLINE_BTN_CLASS = 'awLi-copy-code-inline-btn';
-const CODE_BLOCK_CLASS = 'awLi-code-block';
-const INLINE_ALWAYS_CLASS = 'is-awLi-inline-code-always';
+const COPY_CODE_BTN_CLASS = 'lct-copy-code-btn';
+const COPY_CODE_INLINE_BTN_CLASS = 'lct-copy-code-inline-btn';
+const CODE_BLOCK_CLASS = 'lct-code-block';
+const INLINE_ALWAYS_CLASS = 'is-lct-inline-code-always';
 
 const codeBlockTextareaSelector = '.code-editor > textarea';
-const inlineCodeSelector = '.content :not(pre) > code';
+// `.content` no longer exists in current Logseq DOM; skip fenced blocks in JS instead.
+const inlineCodeSelector = ':not(pre) > code';
 
 // Build a clipboard button that copies whatever `getText()` returns at click time
 // (code content changes as the user edits, so it must be read lazily) and briefly
@@ -40,7 +41,7 @@ const createCopyButton = (className: string, getText: () => string, failLabel: s
                 button.classList.remove(`${className}--done`);
             }, 1000);
         } catch (err) {
-            console.error(`[awesomeLinks] failed to copy ${failLabel}:`, err);
+            console.error(`[linkCopyTools] failed to copy ${failLabel}:`, err);
         }
     });
 
@@ -58,7 +59,9 @@ const removeButtonsByClass = (className: string) => {
 // it matches (a mutation's added node can be the code element rather than an ancestor).
 const collect = (rootNode: HTMLElement | undefined, selector: string): HTMLElement[] => {
     if (!rootNode) {
-        return [...doc.querySelectorAll(selector)] as HTMLElement[];
+        // Initial scan — stay inside the app container like the observer does.
+        const app = doc.getElementById('app-container');
+        return app ? [...app.querySelectorAll(selector)] as HTMLElement[] : [];
     }
     const list = [...rootNode.querySelectorAll(selector)] as HTMLElement[];
     if (rootNode.matches?.(selector)) {
@@ -120,8 +123,8 @@ const setCopyButtonToInlineCode = (code: HTMLElement) => {
 // Feature wiring ------------------------------------------------------------
 
 const applyBlockPosition = () => {
-    root.style.setProperty('--awLi-copy-code-top', globals.pluginConfig.copyCodeButtonTop || '6px');
-    root.style.setProperty('--awLi-copy-code-right', globals.pluginConfig.copyCodeButtonRight || '8px');
+    root.style.setProperty('--lct-copy-code-top', globals.pluginConfig.copyCodeButtonTop || '6px');
+    root.style.setProperty('--lct-copy-code-right', globals.pluginConfig.copyCodeButtonRight || '8px');
 }
 
 const applyInlineAlways = () => {
