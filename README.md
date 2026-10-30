@@ -1,6 +1,6 @@
 # "Link & Copy Tools" plugin for Logseq
 
-Fork of [yoyurec/logseq-awesome-links](https://github.com/yoyurec/logseq-awesome-links). The page icon, page colour, icon font and journal icon features were removed because Logseq DB graphs now have native page icons (emoji or Tabler, set via the icon picker and inherited from tags). What remains is focused on links, block references and code.
+Features for links, block references and code in Logseq. Forked from Awesome Links (see [Credits](#credits)); the page icon, page colour, icon font and journal icon features were removed because Logseq DB graphs now have native page icons (emoji or Tabler, set via the icon picker and inherited from tags).
 
 * **Favicons** for external links (with caching) <a href="#-favicons-for-external-links">🡖</a>
 * **Copy URL** button next to external links <a href="#-copy-url-and-copy-block-ref">🡖</a>
@@ -11,7 +11,6 @@ Fork of [yoyurec/logseq-awesome-links](https://github.com/yoyurec/logseq-awesome
 
 ## Contents
 
-- [Other plugins integrated](#other-plugins-integrated)
 - [Install](#install)
 - [Features](#features)
   - [Favicons for external links](#-favicons-for-external-links)
@@ -21,12 +20,6 @@ Fork of [yoyurec/logseq-awesome-links](https://github.com/yoyurec/logseq-awesome
   - [Block ref and breadcrumb link fixes](#-block-ref-and-breadcrumb-link-fixes)
 - [Credits](#credits)
 - [License](#license)
-
-## Other plugins integrated
-
-- https://github.com/RubenSmn/logseq-copy-url
-- https://github.com/YU000jp/logseq-plugin-confirmation-hyperlink
-- https://github.com/vyleung/logseq-copy-code-plugin
 
 ## Install
 
@@ -66,8 +59,14 @@ Always on:
 
 ## Credits
 
-* Original plugin by [yoyurec](https://github.com/yoyurec/logseq-awesome-links)
-* Icon - https://www.flaticon.com/free-icon/clicking_1721678
+Forked and merged from:
+
+* [yoyurec/logseq-awesome-links](https://github.com/yoyurec/logseq-awesome-links)
+* [RubenSmn/logseq-copy-url](https://github.com/RubenSmn/logseq-copy-url)
+* [YU000jp/logseq-plugin-confirmation-hyperlink](https://github.com/YU000jp/logseq-plugin-confirmation-hyperlink)
+* [vyleung/logseq-copy-code-plugin](https://github.com/vyleung/logseq-copy-code-plugin)
+
+Icon - https://www.flaticon.com/free-icon/clicking_1721678
 
 ## License
 
