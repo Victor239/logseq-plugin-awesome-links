@@ -12,7 +12,7 @@ export const body = doc.body;
 export const globals: globalContextType = {
     pluginID: PL.id,
     pluginConfig: null,
-    isPluginEnabled: 'is-awLi-enabled',
+    isPluginEnabled: 'is-lct-enabled',
     extLinksSelector: '.external-link',
     favIconsCache: Object.create(null),
 };

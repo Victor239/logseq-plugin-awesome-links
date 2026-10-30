@@ -64,7 +64,7 @@ export const getBase64FromUrl = async (url: string): Promise<base64Result> => {
 // plugin buttons that follows `el`, not just the next sibling, for one of `className`.
 export const hasFollowingButton = (el: Element, className: string): boolean => {
     let sibling = el.nextElementSibling;
-    while (sibling?.tagName === 'BUTTON' && [...sibling.classList].some((c) => c.startsWith('awLi-'))) {
+    while (sibling?.tagName === 'BUTTON' && [...sibling.classList].some((c) => c.startsWith('lct-'))) {
         if (sibling.classList.contains(className)) {
             return true;
         }

@@ -12,7 +12,7 @@ const BLOCK_UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
 // span via :node-ref-link-only? (block.cljs:2181-2186 / 1406-1408).
 const SINGLE_LINK_REGEX = /^\[([^\[\]]+)\]\((\S+)\)$/;
 
-const BLOCK_REF_LINK_CLASS = 'awLi-block-ref-link';
+const BLOCK_REF_LINK_CLASS = 'lct-block-ref-link';
 
 const isBlockUuid = (value: string | null): value is string => {
     return !!value && BLOCK_UUID_REGEX.test(value);
@@ -141,7 +141,7 @@ const scan = (root: ParentNode): void => {
 };
 
 export const blockRefsLoad = (): void => {
-    logseq.provideStyle({ key: 'awLi-block-refs-css', style: blockRefsStyles });
+    logseq.provideStyle({ key: 'lct-block-refs-css', style: blockRefsStyles });
 
     body.addEventListener('click', onClick, true);
     body.addEventListener('auxclick', onClick, true);
@@ -190,11 +190,11 @@ export const blockRefsUnload = (): void => {
 
     blockUrlCache.clear();
 
-    doc.head.querySelector(`style[data-injected-style="awLi-block-refs-css-${globals.pluginID}"]`)?.remove();
+    doc.head.querySelector(`style[data-injected-style="lct-block-refs-css-${globals.pluginID}"]`)?.remove();
 
     doc.querySelectorAll<HTMLElement>(`a.page-ref.${BLOCK_REF_LINK_CLASS}`).forEach((el) => {
         el.classList.remove(BLOCK_REF_LINK_CLASS);
         el.removeAttribute('href');
-        el.querySelector('.awLi-favicon')?.remove();
+        el.querySelector('.lct-favicon')?.remove();
     });
 };

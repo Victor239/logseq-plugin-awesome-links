@@ -8,8 +8,8 @@ const clipboardIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewB
 
 const checkIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`;
 
-const COPY_BTN_CLASS = 'awLi-copy-btn';
-const COPY_REF_BTN_CLASS = 'awLi-copy-ref-btn';
+const COPY_BTN_CLASS = 'lct-copy-btn';
+const COPY_REF_BTN_CLASS = 'lct-copy-ref-btn';
 
 const BLOCK_UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const blockRefSelector = '.page-reference[data-ref]';
@@ -34,7 +34,7 @@ const createCopyButton = (className: string, textToCopy: string, failLabel: stri
                 button.classList.remove(`${className}--done`);
             }, 1000);
         } catch (err) {
-            console.error(`[awesomeLinks] failed to copy ${failLabel}:`, err);
+            console.error(`[linkCopyTools] failed to copy ${failLabel}:`, err);
         }
     });
 
@@ -92,7 +92,7 @@ export const toggleCopyUrlFeature = () => {
 
 export const copyUrlLoad = () => {
     if (globals.pluginConfig.copyUrlEnabled) {
-        logseq.provideStyle({ key: 'awLi-copy-url-css', style: copyUrlStyles });
+        logseq.provideStyle({ key: 'lct-copy-url-css', style: copyUrlStyles });
         setTimeout(() => {
             setCopyButtons();
         }, 500);
@@ -102,7 +102,7 @@ export const copyUrlLoad = () => {
 export const copyUrlUnload = () => {
     // Shared stylesheet — only drop it when the block-ref-copy feature isn't using it too.
     if (!globals.pluginConfig.copyBlockRefEnabled) {
-        doc.head.querySelector(`style[data-injected-style="awLi-copy-url-css-${globals.pluginID}"]`)?.remove();
+        doc.head.querySelector(`style[data-injected-style="lct-copy-url-css-${globals.pluginID}"]`)?.remove();
     }
     removeButtonsByClass(COPY_BTN_CLASS);
 }
@@ -146,7 +146,7 @@ export const toggleCopyBlockRefFeature = () => {
 
 export const copyBlockRefLoad = () => {
     if (globals.pluginConfig.copyBlockRefEnabled) {
-        logseq.provideStyle({ key: 'awLi-copy-url-css', style: copyUrlStyles });
+        logseq.provideStyle({ key: 'lct-copy-url-css', style: copyUrlStyles });
         setTimeout(() => {
             setCopyRefButtons();
         }, 500);
@@ -156,7 +156,7 @@ export const copyBlockRefLoad = () => {
 export const copyBlockRefUnload = () => {
     // Shared stylesheet — only drop it when the URL-copy feature isn't using it too.
     if (!globals.pluginConfig.copyUrlEnabled) {
-        doc.head.querySelector(`style[data-injected-style="awLi-copy-url-css-${globals.pluginID}"]`)?.remove();
+        doc.head.querySelector(`style[data-injected-style="lct-copy-url-css-${globals.pluginID}"]`)?.remove();
     }
     removeButtonsByClass(COPY_REF_BTN_CLASS);
 }

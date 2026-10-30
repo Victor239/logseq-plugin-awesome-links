@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 
-const name = 'awesomeLinks';
+const name = 'linkCopyTools';
 
 export default defineConfig({
   base: '',

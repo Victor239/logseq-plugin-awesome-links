@@ -21,13 +21,13 @@ module.exports = {
       "@semantic-release/exec",
       {
         prepareCmd:
-          "zip -qq -r logseq-awesome-links-${nextRelease.version}.zip dist README.md icon.png LICENSE package.json",
+          "zip -qq -r logseq-link-copy-tools-${nextRelease.version}.zip dist README.md icon.png LICENSE package.json",
       },
     ],
     [
       "@semantic-release/github",
       {
-        assets: "logseq-awesome-links-*.zip",
+        assets: "logseq-link-copy-tools-*.zip",
       },
     ],
   ],

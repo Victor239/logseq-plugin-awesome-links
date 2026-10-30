@@ -1,4 +1,4 @@
-# "Awesome Links" plugin for Logseq
+# "Link & Copy Tools" plugin for Logseq
 
 Fork of [yoyurec/logseq-awesome-links](https://github.com/yoyurec/logseq-awesome-links). The page icon, page colour, icon font and journal icon features were removed because Logseq DB graphs now have native page icons (emoji or Tabler, set via the icon picker and inherited from tags). What remains is focused on links, block references and code.
 

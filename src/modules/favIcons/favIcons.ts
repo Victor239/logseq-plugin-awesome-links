@@ -20,7 +20,7 @@ type persistedEntry = {
 };
 type persistedCacheShape = Record<string, persistedEntry>;
 
-const PERSIST_KEY = 'awLi-favicon-cache-v1';
+const PERSIST_KEY = 'lct-favicon-cache-v1';
 const TTL_MS = 365 * 24 * 60 * 60 * 1000; // 12 months
 
 // In-memory mirror of the persisted cache so we don't re-parse localStorage on every write
@@ -30,6 +30,14 @@ const loadPersistedFavIconCache = (): Map<string, Promise<favRecord>> => {
     const map = new Map<string, Promise<favRecord>>();
     persistedCache = {};
     try {
+        // shortcut: one-time move from the pre-rename key, delete after 2027-10 (cache TTL has passed)
+        const legacyRaw = localStorage.getItem('awLi-favicon-cache-v1');
+        if (legacyRaw !== null) {
+            if (localStorage.getItem(PERSIST_KEY) === null) {
+                localStorage.setItem(PERSIST_KEY, legacyRaw);
+            }
+            localStorage.removeItem('awLi-favicon-cache-v1');
+        }
         const raw = localStorage.getItem(PERSIST_KEY);
         if (!raw) {
             return map;
@@ -53,7 +61,7 @@ const loadPersistedFavIconCache = (): Map<string, Promise<favRecord>> => {
             localStorage.setItem(PERSIST_KEY, JSON.stringify(persistedCache));
         }
     } catch (err) {
-        console.warn('[awesomeLinks] failed to load persisted favicon cache:', err);
+        console.warn('[linkCopyTools] failed to load persisted favicon cache:', err);
     }
     return map;
 }
@@ -68,7 +76,7 @@ const persistFavIcon = (hostname: string, fav: favRecord) => {
         localStorage.setItem(PERSIST_KEY, JSON.stringify(persistedCache));
     } catch (err) {
         // Quota exceeded or storage unavailable — keep the in-memory cache working
-        console.warn('[awesomeLinks] failed to persist favicon cache:', err);
+        console.warn('[linkCopyTools] failed to persist favicon cache:', err);
     }
 }
 
@@ -118,11 +126,11 @@ const setIconToExtItem = async (extLinkItem: HTMLAnchorElement) => {
     // Remove old icons only after the await: concurrent calls for the same link (initial scan +
     // observer, nested mutations) would otherwise all clear before any inserts, stacking icons.
     // Removal and insertion below run synchronously, so the last caller wins.
-    extLinkItem.querySelectorAll('.awLi-favicon').forEach((oldFav) => oldFav.remove());
+    extLinkItem.querySelectorAll('.lct-favicon').forEach((oldFav) => oldFav.remove());
     if (faviconData.format === 'img') {
         // use IMG
         const fav = doc.createElement('img');
-        fav.classList.add('awLi-favicon');
+        fav.classList.add('lct-favicon');
         fav.src = faviconData.src;
         extLinkItem.insertAdjacentElement('afterbegin', fav);
         return;
@@ -143,35 +151,35 @@ const getFaviconData = async (url: string): Promise<favRecord> => {
     if (protocol === 'message:' || protocol === 'mailto:') {
         return favIcon = {
             format: 'svg',
-            src: '<svg class="awLi-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z"/><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m3 7 9 6 9-6"/></svg>'
+            src: '<svg class="lct-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z"/><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m3 7 9 6 9-6"/></svg>'
         };
     }
     // tel
     if (protocol === 'tel:') {
         return favIcon = {
             format: 'svg',
-            src: '<svg class="awLi-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z"/><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
+            src: '<svg class="lct-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z"/><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
         };
     }
     // logseq
     if (protocol === 'logseq:') {
         return favIcon = {
             format: 'svg',
-            src: '<svg class="awLi-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 80 80"><rect width="64" height="64" x="8" y="8" fill="#002B34" rx="12"/><path fill="#86C8C8" d="M18.6 18.3c-2 .6-3.2 1.7-4 3.5-2.5 5 1.7 11.8 7.7 12.5 2.4.3 4.1-.3 5.7-2 2.4-2.4 2.7-5.4 1-8.8-1.9-4-6.8-6.4-10.4-5.2ZM41 34.9c-3 .6-4.1 1-7 2.5-6 3-9.4 8.9-8.5 14.4.7 4 4 8.5 8.1 11a26.1 26.1 0 0 0 22 1.4c4.2-1.8 7.8-5 9.4-8.5 1.7-3.6 1.5-8-.6-11.7-1.2-2-4.6-5.2-7-6.5A27.2 27.2 0 0 0 41 34.9Z"/><ellipse cx="44.1" cy="22.1" fill="#86C8C8" rx="8.8" ry="5.5" transform="rotate(-15 44 22)"/></svg>'
+            src: '<svg class="lct-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 80 80"><rect width="64" height="64" x="8" y="8" fill="#002B34" rx="12"/><path fill="#86C8C8" d="M18.6 18.3c-2 .6-3.2 1.7-4 3.5-2.5 5 1.7 11.8 7.7 12.5 2.4.3 4.1-.3 5.7-2 2.4-2.4 2.7-5.4 1-8.8-1.9-4-6.8-6.4-10.4-5.2ZM41 34.9c-3 .6-4.1 1-7 2.5-6 3-9.4 8.9-8.5 14.4.7 4 4 8.5 8.1 11a26.1 26.1 0 0 0 22 1.4c4.2-1.8 7.8-5 9.4-8.5 1.7-3.6 1.5-8-.6-11.7-1.2-2-4.6-5.2-7-6.5A27.2 27.2 0 0 0 41 34.9Z"/><ellipse cx="44.1" cy="22.1" fill="#86C8C8" rx="8.8" ry="5.5" transform="rotate(-15 44 22)"/></svg>'
         };
     }
     // zotero
     if (protocol === 'zotero:') {
         return favIcon = {
             format: 'svg',
-            src: '<svg class="awLi-favicon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 31"><path fill="#cc2936" d="M15.5 8.4 4 23.4h12V26H0v-2L11.5 8.9H.5V6.3h15Z"/></svg>'
+            src: '<svg class="lct-favicon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 31"><path fill="#cc2936" d="M15.5 8.4 4 23.4h12V26H0v-2L11.5 8.9H.5V6.3h15Z"/></svg>'
         };
     }
     // local
     if (protocol === 'file:') {
         return favIcon = {
             format: 'svg',
-            src: '<svg class="awLi-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z"/><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/></svg>'
+            src: '<svg class="lct-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z"/><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/></svg>'
         };
     }
     // http - custom
@@ -208,7 +216,7 @@ const getFaviconData = async (url: string): Promise<favRecord> => {
     if (url.includes('.atlassian.net/jira/') || url.includes('.atlassian.net/browse/')) {
         return favIcon = {
             format: 'svg',
-            src: '<svg class="awLi-favicon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 80 80"><defs><linearGradient id="a" x1="38.1" x2="23.2" y1="18.5" y2="33.5" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="#0052cc"/><stop offset="1" stop-color="#2684ff"/></linearGradient><linearGradient xlink:href="#a" id="b" x1="42.1" x2="57" y1="61.5" y2="46.5"/></defs><path d="M74.2 38 43 6.9l-3-3-23.4 23.4L5.9 38a2.9 2.9 0 0 0 0 4l21.4 21.5L40 76.3l23.5-23.5.3-.3L74.2 42a2.9 2.9 0 0 0 0-4.1ZM40 50.8 29.3 40 40 29.4 50.7 40Z" style="fill:#2684ff"/><path d="M40 29.4A18 18 0 0 1 40 4L16.5 27.4 29.3 40 40 29.4Z" style="fill:url(#a)"/><path d="M50.8 40 40 50.8a18 18 0 0 1 0 25.5l23.5-23.5Z" style="fill:url(#b)"/></svg>'
+            src: '<svg class="lct-favicon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 80 80"><defs><linearGradient id="a" x1="38.1" x2="23.2" y1="18.5" y2="33.5" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="#0052cc"/><stop offset="1" stop-color="#2684ff"/></linearGradient><linearGradient xlink:href="#a" id="b" x1="42.1" x2="57" y1="61.5" y2="46.5"/></defs><path d="M74.2 38 43 6.9l-3-3-23.4 23.4L5.9 38a2.9 2.9 0 0 0 0 4l21.4 21.5L40 76.3l23.5-23.5.3-.3L74.2 42a2.9 2.9 0 0 0 0-4.1ZM40 50.8 29.3 40 40 29.4 50.7 40Z" style="fill:#2684ff"/><path d="M40 29.4A18 18 0 0 1 40 4L16.5 27.4 29.3 40 40 29.4Z" style="fill:url(#a)"/><path d="M50.8 40 40 50.8a18 18 0 0 1 0 25.5l23.5-23.5Z" style="fill:url(#b)"/></svg>'
         };
     }
     // http - common
@@ -237,7 +245,7 @@ const getFaviconData = async (url: string): Promise<favRecord> => {
                 // final answer and will be persisted for 12 months by setIconToExtItem.
                 favIcon = {
                     format: 'svg',
-                    src: '<svg class="awLi-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z"/><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0m.6-3h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18m1-18a17 17 0 0 1 0 18"/></svg>',
+                    src: '<svg class="lct-favicon" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z"/><path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0m.6-3h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18m1-18a17 17 0 0 1 0 18"/></svg>',
                 };
                 if (gstaticTransient || ddgTransient) {
                     favIcon.isTransientFailure = true;
@@ -249,7 +257,7 @@ const getFaviconData = async (url: string): Promise<favRecord> => {
 }
 
 const removeFavicons = () => {
-    const favicons = doc.querySelectorAll('.awLi-favicon');
+    const favicons = doc.querySelectorAll('.lct-favicon');
     if (favicons.length) {
         for (let i = 0; i < favicons.length; i++) {
             favicons[i].remove();
@@ -267,7 +275,7 @@ export const toggleFaviconsFeature = () => {
 
 export const faviconsLoad = async () => {
     if (globals.pluginConfig.faviconsEnabled) {
-        logseq.provideStyle({ key: 'awLi-favicon-css', style: favIconsStyles });
+        logseq.provideStyle({ key: 'lct-favicon-css', style: favIconsStyles });
         setTimeout(() => {
             globals.favIconsCache = loadPersistedFavIconCache();
             setFavicons();
@@ -276,7 +284,7 @@ export const faviconsLoad = async () => {
 }
 
 export const faviconsUnload = () => {
-    doc.head.querySelector(`style[data-injected-style="awLi-favicon-css-${globals.pluginID}"]`)?.remove();
+    doc.head.querySelector(`style[data-injected-style="lct-favicon-css-${globals.pluginID}"]`)?.remove();
     globals.favIconsCache.clear();
     removeFavicons();
 }

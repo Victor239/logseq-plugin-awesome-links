@@ -1,7 +1,7 @@
 name: Releases
 
 env:
-  PLUGIN_NAME: logseq-awesome-links
+  PLUGIN_NAME: logseq-link-copy-tools
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 

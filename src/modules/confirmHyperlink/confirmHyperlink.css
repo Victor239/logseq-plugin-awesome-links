@@ -2,7 +2,7 @@
    text is the raw URL). Clicking it fetches the page title and rewrites the URL in the
    block to a Markdown hyperlink. Ported from
    https://github.com/YU000jp/logseq-plugin-confirmation-hyperlink (MIT). */
-.awLi-hyperlink-btn {
+.lct-hyperlink-btn {
     vertical-align: middle;
     cursor: pointer;
     display: inline-flex;
@@ -16,10 +16,10 @@
     line-height: 1;
     opacity: 0.6;
 }
-.awLi-hyperlink-btn:hover {
+.lct-hyperlink-btn:hover {
     opacity: 1;
 }
-.awLi-hyperlink-btn:disabled {
+.lct-hyperlink-btn:disabled {
     cursor: progress;
     opacity: 0.4;
 }

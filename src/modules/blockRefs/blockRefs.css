@@ -1,11 +1,11 @@
 /* Restyle hyperlink-only block refs to look like external links without using
    Logseq's `.external-link` class (which other plugins target and conflict with).
    Mirrors Logseq's `.external-link` rule in common.css:221. */
-.awLi-block-ref-link {
+.lct-block-ref-link {
     text-decoration: none;
     border-bottom: 1px solid;
     word-break: break-all;
 }
-.awLi-block-ref-link:hover {
+.lct-block-ref-link:hover {
     cursor: alias;
 }

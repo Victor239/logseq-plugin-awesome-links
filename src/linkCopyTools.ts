@@ -4,7 +4,7 @@ import { settingsLoad } from './plugin/settings';
 
 // Main logseq on ready
 const main = async () => {
-    console.log(`AwesomeIcons: plugin loaded`);
+    console.log(`LinkCopyTools: plugin loaded`);
     settingsLoad();
     pluginLoad();
 };

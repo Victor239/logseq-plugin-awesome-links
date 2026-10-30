@@ -1,5 +1,5 @@
 {
-    "name": "victor-logseq-awesome-links",
+    "name": "victor-logseq-link-copy-tools",
     "description": "Favicons, copy buttons and hyperlink conversion for links, block refs and code",
     "version": "1.15.16",
     "author": "yoyurec <yoyurec@gmail.com>",
@@ -34,9 +34,9 @@
     },
     "license": "MIT",
     "logseq": {
-        "title": "Victor's Awesome Links",
+        "title": "Link & Copy Tools",
         "icon": "./icon.png",
-        "id": "victor-logseq-awesome-links"
+        "id": "victor-logseq-link-copy-tools"
     },
     "repository": "https://github.com/yoyurec/logseq-awesome-links.git",
     "effect": true,

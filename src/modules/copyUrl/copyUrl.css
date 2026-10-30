@@ -1,7 +1,7 @@
 /* Copy-to-clipboard buttons shown next to external links and block references.
    Link-copy ported from https://github.com/RubenSmn/logseq-copy-url (MIT). */
-.awLi-copy-btn,
-.awLi-copy-ref-btn {
+.lct-copy-btn,
+.lct-copy-ref-btn {
     vertical-align: middle;
     cursor: pointer;
     display: inline-flex;
@@ -13,21 +13,21 @@
     color: inherit;
     opacity: 0.6;
 }
-.awLi-copy-ref-btn {
+.lct-copy-ref-btn {
     margin-left: 0;
     color: var(--ls-link-ref-text-color, #3b82f6);
 }
-.awLi-copy-btn:hover,
-.awLi-copy-ref-btn:hover {
+.lct-copy-btn:hover,
+.lct-copy-ref-btn:hover {
     opacity: 1;
 }
-.awLi-copy-btn svg,
-.awLi-copy-ref-btn svg {
+.lct-copy-btn svg,
+.lct-copy-ref-btn svg {
     width: 0.9em;
     height: 0.9em;
 }
-.awLi-copy-btn.awLi-copy-btn--done,
-.awLi-copy-ref-btn.awLi-copy-ref-btn--done {
+.lct-copy-btn.lct-copy-btn--done,
+.lct-copy-ref-btn.lct-copy-ref-btn--done {
     opacity: 1;
     color: var(--ls-active-primary-color, #5b8def);
 }

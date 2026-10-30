@@ -9,7 +9,7 @@ import confirmHyperlinkStyles from './confirmHyperlink.css?inline';
 // hyperlink `[title](url)`. The same conversion is exposed as a slash command and a
 // command-palette entry that act on the URL in the currently edited block.
 
-const HYPERLINK_BTN_CLASS = 'awLi-hyperlink-btn';
+const HYPERLINK_BTN_CLASS = 'lct-hyperlink-btn';
 
 let commandsRegistered = false;
 
@@ -70,7 +70,7 @@ const fetchViaFlaresolverr = async (url: string): Promise<string> => {
         }
         return data.solution?.response || '';
     } catch (err) {
-        console.error('[awesomeLinks] flaresolverr failed:', err);
+        console.error('[linkCopyTools] flaresolverr failed:', err);
         return '';
     }
 }
@@ -96,7 +96,7 @@ const getTitleFromURL = async (url: string): Promise<string> => {
             html = await response.text();
         }
     } catch (err) {
-        console.error('[awesomeLinks] failed to fetch title:', err);
+        console.error('[linkCopyTools] failed to fetch title:', err);
     }
 
     if (isChallengeHtml(html, ok)) {
@@ -136,7 +136,7 @@ const applyTitleRules = (title: string, url: string): string => {
                 title = title.replace(new RegExp(titlePattern, 'g'), replacement).trim();
             }
         } catch (err) {
-            console.error('[awesomeLinks] invalid title rule:', line, err);
+            console.error('[linkCopyTools] invalid title rule:', line, err);
         }
     }
     return title;
@@ -214,7 +214,7 @@ const createConvertButton = (url: string): HTMLButtonElement => {
                 button.remove();
             }
         } catch (err) {
-            console.error('[awesomeLinks] failed to convert URL:', err);
+            console.error('[linkCopyTools] failed to convert URL:', err);
         } finally {
             button.disabled = false;
         }
@@ -302,7 +302,7 @@ const registerConvertCommands = () => {
     };
     logseq.Editor.registerSlashCommand('Convert URL to hyperlink', guardedConvert);
     logseq.App.registerCommandPalette(
-        { key: 'awLi-convert-url-hyperlink', label: 'Convert URL to hyperlink' },
+        { key: 'lct-convert-url-hyperlink', label: 'Convert URL to hyperlink' },
         guardedConvert
     );
 }
@@ -318,7 +318,7 @@ export const toggleConfirmHyperlinkFeature = () => {
 export const confirmHyperlinkLoad = () => {
     registerConvertCommands();
     if (globals.pluginConfig.confirmHyperlinkEnabled) {
-        logseq.provideStyle({ key: 'awLi-confirm-hyperlink-css', style: confirmHyperlinkStyles });
+        logseq.provideStyle({ key: 'lct-confirm-hyperlink-css', style: confirmHyperlinkStyles });
         setTimeout(() => {
             setConvertButtons();
         }, 500);
@@ -326,6 +326,6 @@ export const confirmHyperlinkLoad = () => {
 }
 
 export const confirmHyperlinkUnload = () => {
-    doc.head.querySelector(`style[data-injected-style="awLi-confirm-hyperlink-css-${globals.pluginID}"]`)?.remove();
+    doc.head.querySelector(`style[data-injected-style="lct-confirm-hyperlink-css-${globals.pluginID}"]`)?.remove();
     removeConvertButtons();
 }

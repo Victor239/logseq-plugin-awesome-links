@@ -2,13 +2,13 @@
    Ported from https://github.com/vyleung/logseq-copy-code-plugin (MIT). */
 
 /* Code blocks -------------------------------------------------------------- */
-.cp__fenced-code-block.awLi-code-block {
+.cp__fenced-code-block.lct-code-block {
     position: relative;
 }
-.awLi-copy-code-btn {
+.lct-copy-code-btn {
     position: absolute;
-    top: var(--awLi-copy-code-top, 6px);
-    right: var(--awLi-copy-code-right, 8px);
+    top: var(--lct-copy-code-top, 6px);
+    right: var(--lct-copy-code-right, 8px);
     z-index: 99;
     display: inline-flex;
     align-items: center;
@@ -20,23 +20,23 @@
     opacity: 0;
     transition: opacity 0.15s ease;
 }
-.cp__fenced-code-block.awLi-code-block:hover .awLi-copy-code-btn {
+.cp__fenced-code-block.lct-code-block:hover .lct-copy-code-btn {
     opacity: 0.55;
 }
-.awLi-copy-code-btn:hover {
+.lct-copy-code-btn:hover {
     opacity: 1 !important;
 }
-.awLi-copy-code-btn.awLi-copy-code-btn--done {
+.lct-copy-code-btn.lct-copy-code-btn--done {
     opacity: 1 !important;
     color: var(--ls-active-primary-color, #5b8def);
 }
-.awLi-copy-code-btn svg {
+.lct-copy-code-btn svg {
     width: 1.1em;
     height: 1.1em;
 }
 
 /* Inline code -------------------------------------------------------------- */
-.awLi-copy-code-inline-btn {
+.lct-copy-code-inline-btn {
     display: none;
     vertical-align: middle;
     align-items: center;
@@ -50,23 +50,23 @@
     cursor: pointer;
     opacity: 0.6;
 }
-.awLi-copy-code-inline-btn:hover {
+.lct-copy-code-inline-btn:hover {
     opacity: 1;
 }
-.awLi-copy-code-inline-btn svg {
+.lct-copy-code-inline-btn svg {
     width: 0.9em;
     height: 0.9em;
 }
-.awLi-copy-code-inline-btn.awLi-copy-code-inline-btn--done {
+.lct-copy-code-inline-btn.lct-copy-code-inline-btn--done {
     opacity: 1;
     color: var(--ls-active-primary-color, #5b8def);
 }
 /* Hover-to-reveal: show when hovering the code or the button itself. */
-body:not(.is-awLi-inline-code-always) code:hover + .awLi-copy-code-inline-btn,
-body:not(.is-awLi-inline-code-always) .awLi-copy-code-inline-btn:hover {
+body:not(.is-lct-inline-code-always) code:hover + .lct-copy-code-inline-btn,
+body:not(.is-lct-inline-code-always) .lct-copy-code-inline-btn:hover {
     display: inline-flex;
 }
 /* Always-show mode. */
-body.is-awLi-inline-code-always .awLi-copy-code-inline-btn {
+body.is-lct-inline-code-always .lct-copy-code-inline-btn {
     display: inline-flex;
 }
