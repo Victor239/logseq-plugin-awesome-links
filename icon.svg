@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <!-- back paper (the copy) -->
+  <g transform="rotate(10 196 118)">
+    <rect x="120" y="38" width="152" height="160" rx="30" fill="#63d2de" stroke="#1b1b21" stroke-width="9"/>
+    <line x1="150" y1="86"  x2="238" y2="86"  stroke="#eafeff" stroke-width="14" stroke-linecap="round"/>
+    <line x1="150" y1="122" x2="216" y2="122" stroke="#eafeff" stroke-width="14" stroke-linecap="round"/>
+    <line x1="150" y1="158" x2="226" y2="158" stroke="#eafeff" stroke-width="14" stroke-linecap="round"/>
+  </g>
+  <!-- front paper -->
+  <g transform="rotate(-6 132 172)">
+    <rect x="40" y="70" width="184" height="204" rx="34" fill="#ff6f79" stroke="#1b1b21" stroke-width="10"/>
+    <!-- chain-link glyph -->
+    <g transform="translate(132 172) rotate(-45)" stroke="#1b1b21" stroke-width="17" fill="none">
+      <rect x="-72" y="-20" width="82" height="40" rx="20"/>
+      <rect x="-10" y="-20" width="82" height="40" rx="20"/>
+    </g>
+  </g>
+  <!-- sparkles -->
+  <path d="M 0 -44 C 10 -10 10 -10 44 0 C 10 10 10 10 0 44 C -10 10 -10 10 -44 0 C -10 -10 -10 -10 0 -44 Z"
+        fill="#fff3a0" stroke="#1b1b21" stroke-width="8" stroke-linejoin="round"
+        transform="translate(268 50) scale(0.8)"/>
+  <path d="M 0 -44 C 10 -10 10 -10 44 0 C 10 10 10 10 0 44 C -10 10 -10 10 -44 0 C -10 -10 -10 -10 0 -44 Z"
+        fill="#fff3a0" stroke="#1b1b21" stroke-width="8" stroke-linejoin="round"
+        transform="translate(46 266) scale(0.8) rotate(15)"/>
+</svg>
